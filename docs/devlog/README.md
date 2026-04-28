@@ -18,7 +18,7 @@ Phase 1 は更に 7 マイルストーンに分割：
 | M1 | SQLite スキーマとマイグレーション | [M1-sqlite-layer.md](./M1-sqlite-layer.md) |
 | M2 | タスク CRUD（並び替え含む） | [M2-task-crud.md](./M2-task-crud.md) |
 | M2.5 | 多言語対応（i18n）導入 | [M2.5-i18n.md](./M2.5-i18n.md) |
-| M3 | タイマー & 工数エントリ | 予定 |
+| M3 | タイマー & 工数エントリ | [M3-timer.md](./M3-timer.md) |
 | M4 | スナップショットとクラッシュ復元 | 予定 |
 | M5 | サマリー（Recharts でグラフ） | 予定 |
 | M6 | 設定 & ウィンドウ復元 | 予定 |
