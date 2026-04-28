@@ -8,11 +8,6 @@
     "core:window:default",
     "core:window:allow-set-always-on-top",
     "core:window:allow-set-size",
-    "core:window:allow-inner-size",
-    "sql:default",
-    "sql:allow-load",
-    "sql:allow-execute",
-    "sql:allow-select",
-    "sql:allow-close"
+    "core:window:allow-inner-size"
   ]
 }
