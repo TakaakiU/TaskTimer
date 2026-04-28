@@ -24,7 +24,6 @@ type PendingStop = {
   entryId: string;
   fromTaskName: string;
   rawSeconds: number;
-  switchTo: { taskId: string; taskName: string } | null;
 };
 
 export default function TasksPage() {
@@ -36,8 +35,8 @@ export default function TasksPage() {
   const deleteMut = useDeleteTask();
   const reorderMut = useReorderTasks();
 
-  const runningEntry = useTimerStore((s) => s.runningEntry);
-  const elapsedSeconds = useTimerStore((s) => s.elapsedSeconds);
+  const runningEntries = useTimerStore((s) => s.runningEntries);
+  const elapsedByEntry = useTimerStore((s) => s.elapsedByEntry);
   const startTimer = useTimerStore((s) => s.start);
   const stopTimer = useTimerStore((s) => s.stop);
 
@@ -81,19 +80,18 @@ export default function TasksPage() {
     }
   };
 
-  const taskNameOf = (taskId: string): string =>
-    tasks.find((task) => task.id === taskId)?.name ?? "—";
-
   const handleTimerToggle = async (task: Task) => {
     setTimerError(null);
-    const current = useTimerStore.getState().runningEntry;
-    if (current) {
-      const isSame = current.task_id === task.id;
+    const state = useTimerStore.getState();
+    const currentForTask = state.runningEntries.find(
+      (e) => e.task_id === task.id,
+    );
+
+    if (currentForTask) {
       setPendingStop({
-        entryId: current.id,
-        fromTaskName: taskNameOf(current.task_id),
-        rawSeconds: useTimerStore.getState().elapsedSeconds,
-        switchTo: isSame ? null : { taskId: task.id, taskName: task.name },
+        entryId: currentForTask.id,
+        fromTaskName: task.name,
+        rawSeconds: state.elapsedByEntry[currentForTask.id] ?? 0,
       });
       return;
     }
@@ -113,10 +111,7 @@ export default function TasksPage() {
     setTimerPending(true);
     setTimerError(null);
     try {
-      await stopTimer(adjustmentSeconds);
-      if (pendingStop.switchTo) {
-        await startTimer(pendingStop.switchTo.taskId);
-      }
+      await stopTimer(pendingStop.entryId, adjustmentSeconds);
       setPendingStop(null);
     } catch (e) {
       setTimerError(translateError(asMessage(e)));
@@ -167,8 +162,8 @@ export default function TasksPage() {
       ) : (
         <TaskList
           tasks={tasks}
-          runningTaskId={runningEntry?.task_id ?? null}
-          elapsedSeconds={elapsedSeconds}
+          runningEntries={runningEntries}
+          elapsedByEntry={elapsedByEntry}
           timerPending={timerPending}
           onEdit={(task) => {
             setEditingTask(task);
@@ -214,7 +209,6 @@ export default function TasksPage() {
           rawSeconds={pendingStop.rawSeconds}
           pending={timerPending}
           errorMessage={timerError}
-          switchingToTaskName={pendingStop.switchTo?.taskName}
           onConfirm={handleConfirmStop}
           onCancel={handleCancelStop}
         />

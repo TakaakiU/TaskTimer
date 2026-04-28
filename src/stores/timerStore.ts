@@ -3,14 +3,14 @@ import { timerCommands } from "../lib/tauriCommands";
 import type { TimeEntry } from "../types/timeEntry";
 
 type State = {
-  runningEntry: TimeEntry | null;
-  elapsedSeconds: number;
+  runningEntries: TimeEntry[];
+  elapsedByEntry: Record<string, number>;
 };
 
 type Actions = {
   hydrate: () => Promise<void>;
   start: (taskId: string) => Promise<TimeEntry>;
-  stop: (adjustmentSeconds: number) => Promise<TimeEntry | null>;
+  stop: (entryId: string, adjustmentSeconds: number) => Promise<TimeEntry>;
   recomputeElapsed: () => void;
   reset: () => void;
 };
@@ -21,41 +21,72 @@ function elapsedFromStart(startedAtIso: string): number {
   return Math.max(0, Math.floor((Date.now() - startMs) / 1000));
 }
 
+function computeElapsedMap(entries: TimeEntry[]): Record<string, number> {
+  const map: Record<string, number> = {};
+  for (const entry of entries) {
+    map[entry.id] = elapsedFromStart(entry.started_at);
+  }
+  return map;
+}
+
 export const useTimerStore = create<State & Actions>((set, get) => ({
-  runningEntry: null,
-  elapsedSeconds: 0,
+  runningEntries: [],
+  elapsedByEntry: {},
 
   hydrate: async () => {
-    const entry = await timerCommands.getRunning();
-    if (entry) {
-      set({
-        runningEntry: entry,
-        elapsedSeconds: elapsedFromStart(entry.started_at),
-      });
-    } else {
-      set({ runningEntry: null, elapsedSeconds: 0 });
-    }
+    const entries = await timerCommands.listRunning();
+    set({
+      runningEntries: entries,
+      elapsedByEntry: computeElapsedMap(entries),
+    });
   },
 
   start: async (taskId) => {
     const entry = await timerCommands.start(taskId);
-    set({ runningEntry: entry, elapsedSeconds: 0 });
+    set((state) => {
+      const exists = state.runningEntries.some((e) => e.id === entry.id);
+      const next = exists
+        ? state.runningEntries
+        : [...state.runningEntries, entry];
+      return {
+        runningEntries: next,
+        elapsedByEntry: {
+          ...state.elapsedByEntry,
+          [entry.id]: elapsedFromStart(entry.started_at),
+        },
+      };
+    });
     return entry;
   },
 
-  stop: async (adjustmentSeconds) => {
-    const current = get().runningEntry;
-    if (!current) return null;
-    const updated = await timerCommands.stop(current.id, adjustmentSeconds);
-    set({ runningEntry: null, elapsedSeconds: 0 });
+  stop: async (entryId, adjustmentSeconds) => {
+    const updated = await timerCommands.stop(entryId, adjustmentSeconds);
+    set((state) => {
+      const remaining = state.runningEntries.filter((e) => e.id !== entryId);
+      const { [entryId]: _removed, ...restElapsed } = state.elapsedByEntry;
+      return {
+        runningEntries: remaining,
+        elapsedByEntry: restElapsed,
+      };
+    });
     return updated;
   },
 
   recomputeElapsed: () => {
-    const entry = get().runningEntry;
-    if (!entry) return;
-    set({ elapsedSeconds: elapsedFromStart(entry.started_at) });
+    const entries = get().runningEntries;
+    if (entries.length === 0) return;
+    set({ elapsedByEntry: computeElapsedMap(entries) });
   },
 
-  reset: () => set({ runningEntry: null, elapsedSeconds: 0 }),
+  reset: () => set({ runningEntries: [], elapsedByEntry: {} }),
 }));
+
+export function selectRunningEntryByTaskId(taskId: string) {
+  return (state: State): TimeEntry | undefined =>
+    state.runningEntries.find((e) => e.task_id === taskId);
+}
+
+export function selectElapsedForEntry(entryId: string | undefined) {
+  return (state: State): number =>
+    entryId ? (state.elapsedByEntry[entryId] ?? 0) : 0;
+}

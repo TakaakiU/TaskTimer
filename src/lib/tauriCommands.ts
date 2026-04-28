@@ -21,7 +21,7 @@ export const taskCommands = {
 };
 
 export const timerCommands = {
-  getRunning: () => invoke<TimeEntry | null>("get_running_entry"),
+  listRunning: () => invoke<TimeEntry[]>("get_running_entries"),
   start: (taskId: string) => invoke<TimeEntry>("start_timer", { taskId }),
   stop: (entryId: string, adjustmentSeconds: number) =>
     invoke<TimeEntry>("stop_timer", { entryId, adjustmentSeconds }),

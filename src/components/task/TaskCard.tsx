@@ -20,7 +20,6 @@ type Props = {
   style?: CSSProperties;
   isDragging?: boolean;
   isTimerRunning?: boolean;
-  isOtherTimerRunning?: boolean;
   elapsedSeconds?: number;
   timerPending?: boolean;
   dragHandleProps?: DragHandleProps;
@@ -35,7 +34,6 @@ export default function TaskCard({
   style,
   isDragging,
   isTimerRunning = false,
-  isOtherTimerRunning = false,
   elapsedSeconds = 0,
   timerPending,
   dragHandleProps,
@@ -45,12 +43,6 @@ export default function TaskCard({
   onDelete,
 }: Props) {
   const { t } = useTranslation(["common", "tasks"]);
-
-  const timerState: "idle" | "running" | "other_running" = isTimerRunning
-    ? "running"
-    : isOtherTimerRunning
-      ? "other_running"
-      : "idle";
 
   return (
     <div
@@ -92,7 +84,7 @@ export default function TaskCard({
 
       <div className="flex shrink-0 flex-col items-end justify-between gap-1">
         <TimerButton
-          state={timerState}
+          state={isTimerRunning ? "running" : "idle"}
           onClick={onTimerToggle}
           disabled={timerPending}
         />

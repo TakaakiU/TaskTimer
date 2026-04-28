@@ -1,4 +1,5 @@
 {
+  "concurrent_count": "並行 {{count}} 件",
   "button": {
     "start": "計測開始",
     "stop": "計測停止",

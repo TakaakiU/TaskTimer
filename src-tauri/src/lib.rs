@@ -23,7 +23,7 @@ pub fn run() {
             commands::tasks::reorder_tasks,
             commands::timer::start_timer,
             commands::timer::stop_timer,
-            commands::timer::get_running_entry,
+            commands::timer::get_running_entries,
             commands::entries::get_entries,
             commands::entries::update_entry,
             commands::entries::delete_entry,

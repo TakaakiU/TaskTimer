@@ -43,12 +43,17 @@ pub fn fetch_entry(conn: &Connection, id: &str) -> Result<TimeEntry, String> {
     .map_err(|e| e.to_string())
 }
 
-pub fn fetch_running(conn: &Connection) -> Result<Option<TimeEntry>, String> {
+pub fn fetch_running_for_task(
+    conn: &Connection,
+    task_id: &str,
+) -> Result<Option<TimeEntry>, String> {
     conn.query_row(
         &format!(
-            "SELECT {SELECT_ENTRY_FIELDS} FROM time_entries WHERE ended_at IS NULL ORDER BY started_at DESC LIMIT 1"
+            "SELECT {SELECT_ENTRY_FIELDS} FROM time_entries
+             WHERE ended_at IS NULL AND task_id = ?1
+             ORDER BY started_at DESC LIMIT 1"
         ),
-        [],
+        [task_id],
         row_to_entry,
     )
     .optional()
@@ -70,10 +75,12 @@ pub fn get_entries(
              ORDER BY started_at ASC"
         );
         let mut stmt = conn.prepare(&sql).map_err(|e| e.to_string())?;
-        stmt.query_map(params![date_from, date_to, tid], row_to_entry)
+        let collected: Vec<TimeEntry> = stmt
+            .query_map(params![date_from, date_to, tid], row_to_entry)
             .map_err(|e| e.to_string())?
             .collect::<Result<Vec<_>, _>>()
-            .map_err(|e| e.to_string())?
+            .map_err(|e| e.to_string())?;
+        collected
     } else {
         let sql = format!(
             "SELECT {SELECT_ENTRY_FIELDS} FROM time_entries
@@ -81,10 +88,12 @@ pub fn get_entries(
              ORDER BY started_at ASC"
         );
         let mut stmt = conn.prepare(&sql).map_err(|e| e.to_string())?;
-        stmt.query_map(params![date_from, date_to], row_to_entry)
+        let collected: Vec<TimeEntry> = stmt
+            .query_map(params![date_from, date_to], row_to_entry)
             .map_err(|e| e.to_string())?
             .collect::<Result<Vec<_>, _>>()
-            .map_err(|e| e.to_string())?
+            .map_err(|e| e.to_string())?;
+        collected
     };
     Ok(rows)
 }

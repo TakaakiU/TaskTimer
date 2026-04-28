@@ -1,4 +1,5 @@
 {
+  "concurrent_count": "{{count}} running",
   "button": {
     "start": "Start timer",
     "stop": "Stop timer",

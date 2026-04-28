@@ -3,24 +3,34 @@ use rusqlite::params;
 use tauri::State;
 use uuid::Uuid;
 
-use crate::commands::entries::{fetch_entry, fetch_running, TimeEntry};
+use crate::commands::entries::{
+    fetch_entry, fetch_running_for_task, row_to_entry, TimeEntry, SELECT_ENTRY_FIELDS,
+};
 use crate::db::AppDb;
 
 #[tauri::command]
-pub fn get_running_entry(db: State<'_, AppDb>) -> Result<Option<TimeEntry>, String> {
+pub fn get_running_entries(db: State<'_, AppDb>) -> Result<Vec<TimeEntry>, String> {
     let conn = db.0.lock().map_err(|e| e.to_string())?;
-    fetch_running(&conn)
+    let sql = format!(
+        "SELECT {SELECT_ENTRY_FIELDS} FROM time_entries
+         WHERE ended_at IS NULL
+         ORDER BY started_at ASC"
+    );
+    let mut stmt = conn.prepare(&sql).map_err(|e| e.to_string())?;
+    let rows: Vec<TimeEntry> = stmt
+        .query_map([], row_to_entry)
+        .map_err(|e| e.to_string())?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| e.to_string())?;
+    Ok(rows)
 }
 
 #[tauri::command]
 pub fn start_timer(db: State<'_, AppDb>, task_id: String) -> Result<TimeEntry, String> {
     let conn = db.0.lock().map_err(|e| e.to_string())?;
 
-    if let Some(running) = fetch_running(&conn)? {
-        if running.task_id == task_id {
-            return Ok(running);
-        }
-        return Err("errors.timer.another_running".to_string());
+    if let Some(existing) = fetch_running_for_task(&conn, &task_id)? {
+        return Ok(existing);
     }
 
     let task_exists: i64 = conn
