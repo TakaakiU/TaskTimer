@@ -1,0 +1,22 @@
+[package]
+name = "task-timer"
+version = "0.1.0"
+description = "TaskTimer - Manual time tracking desktop app"
+authors = ["TaskTimer"]
+edition = "2021"
+
+[lib]
+name = "task_timer_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-sql = { version = "2", features = ["sqlite"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "1"
