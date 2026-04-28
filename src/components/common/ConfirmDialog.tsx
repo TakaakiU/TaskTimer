@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 type Props = {
   title: string;
   message?: string;
@@ -11,12 +13,13 @@ type Props = {
 export default function ConfirmDialog({
   title,
   message,
-  confirmLabel = "OK",
-  cancelLabel = "キャンセル",
+  confirmLabel,
+  cancelLabel,
   variant = "default",
   onConfirm,
   onCancel,
 }: Props) {
+  const { t } = useTranslation("common");
   const confirmCls =
     variant === "danger"
       ? "bg-red-600 hover:bg-red-700 text-white"
@@ -37,14 +40,14 @@ export default function ConfirmDialog({
             className="rounded-md border border-slate-300 px-3 py-1.5 text-xs hover:bg-slate-50"
             onClick={onCancel}
           >
-            {cancelLabel}
+            {cancelLabel ?? t("button.cancel")}
           </button>
           <button
             type="button"
             className={`rounded-md px-3 py-1.5 text-xs ${confirmCls}`}
             onClick={onConfirm}
           >
-            {confirmLabel}
+            {confirmLabel ?? t("button.ok")}
           </button>
         </div>
       </div>

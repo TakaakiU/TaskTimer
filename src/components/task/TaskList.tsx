@@ -14,6 +14,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Task } from "../../types/task";
 import TaskCard from "./TaskCard";
 
@@ -32,6 +33,7 @@ export default function TaskList({
   onDelete,
   onReorder,
 }: Props) {
+  const { t } = useTranslation(["common", "tasks"]);
   const [items, setItems] = useState<Task[]>(tasks);
 
   useEffect(() => {
@@ -56,7 +58,7 @@ export default function TaskList({
   if (items.length === 0) {
     return (
       <p className="rounded-md border border-dashed border-slate-300 p-4 text-center text-xs text-slate-500">
-        タスクがまだありません。「+ 新規」から追加してください。
+        {t("tasks:list.empty", { newLabel: t("common:button.new") })}
       </p>
     );
   }

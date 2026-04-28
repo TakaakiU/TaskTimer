@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Task } from "../../types/task";
 
 type Props = {
@@ -16,6 +17,7 @@ export default function TaskForm({
   onSubmit,
   onClose,
 }: Props) {
+  const { t } = useTranslation(["common", "tasks"]);
   const [name, setName] = useState(task?.name ?? "");
   const [description, setDescription] = useState(task?.description ?? "");
   const nameRef = useRef<HTMLInputElement>(null);
@@ -38,12 +40,12 @@ export default function TaskForm({
         className="w-full max-w-sm rounded-lg bg-white p-4 shadow-xl"
       >
         <h3 className="mb-3 text-sm font-semibold">
-          {task ? "タスクを編集" : "新規タスク"}
+          {task ? t("tasks:form.title_edit") : t("tasks:form.title_create")}
         </h3>
 
         <label className="mb-3 block">
           <span className="mb-1 block text-xs font-medium text-slate-700">
-            タスク名
+            {t("tasks:form.name_label")}
           </span>
           <input
             ref={nameRef}
@@ -53,13 +55,13 @@ export default function TaskForm({
             maxLength={200}
             required
             className="w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm focus:border-slate-900 focus:outline-none"
-            placeholder="例: 機能設計レビュー"
+            placeholder={t("tasks:form.name_placeholder")}
           />
         </label>
 
         <label className="mb-3 block">
           <span className="mb-1 block text-xs font-medium text-slate-700">
-            メモ（任意）
+            {t("tasks:form.description_label")}
           </span>
           <textarea
             value={description}
@@ -81,14 +83,14 @@ export default function TaskForm({
             disabled={pending}
             className="rounded-md border border-slate-300 px-3 py-1.5 text-xs hover:bg-slate-50 disabled:opacity-50"
           >
-            キャンセル
+            {t("common:button.cancel")}
           </button>
           <button
             type="submit"
             disabled={pending || !name.trim()}
             className="rounded-md bg-slate-900 px-3 py-1.5 text-xs text-white hover:bg-slate-800 disabled:opacity-50"
           >
-            {pending ? "保存中…" : "保存"}
+            {pending ? t("common:button.saving") : t("common:button.save")}
           </button>
         </div>
       </form>

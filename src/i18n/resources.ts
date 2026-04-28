@@ -1,0 +1,40 @@
+import jaCommon from "./locales/ja/common.json";
+import jaErrors from "./locales/ja/errors.json";
+import jaSettings from "./locales/ja/settings.json";
+import jaSummary from "./locales/ja/summary.json";
+import jaTasks from "./locales/ja/tasks.json";
+
+import enCommon from "./locales/en/common.json";
+import enErrors from "./locales/en/errors.json";
+import enSettings from "./locales/en/settings.json";
+import enSummary from "./locales/en/summary.json";
+import enTasks from "./locales/en/tasks.json";
+
+export const resources = {
+  ja: {
+    common: jaCommon,
+    tasks: jaTasks,
+    summary: jaSummary,
+    settings: jaSettings,
+    errors: jaErrors,
+  },
+  en: {
+    common: enCommon,
+    tasks: enTasks,
+    summary: enSummary,
+    settings: enSettings,
+    errors: enErrors,
+  },
+} as const;
+
+export const supportedLngs = ["ja", "en"] as const;
+export type SupportedLng = (typeof supportedLngs)[number];
+
+export const namespaces = [
+  "common",
+  "tasks",
+  "summary",
+  "settings",
+  "errors",
+] as const;
+export const defaultNS = "common";

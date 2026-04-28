@@ -1,5 +1,6 @@
 import { CheckCircle2, GripVertical, Pencil, Trash2 } from "lucide-react";
 import type { CSSProperties, HTMLAttributes } from "react";
+import { useTranslation } from "react-i18next";
 import type { Task } from "../../types/task";
 
 type DragHandleProps = HTMLAttributes<HTMLButtonElement> & {
@@ -25,6 +26,7 @@ export default function TaskCard({
   onComplete,
   onDelete,
 }: Props) {
+  const { t } = useTranslation(["common", "tasks"]);
   return (
     <div
       style={style}
@@ -37,7 +39,7 @@ export default function TaskCard({
     >
       <button
         type="button"
-        aria-label="ドラッグして並び替え"
+        aria-label={t("tasks:card.drag_handle")}
         {...dragHandleProps}
         className="cursor-grab touch-none rounded p-1 text-slate-400 hover:bg-slate-100 active:cursor-grabbing"
       >
@@ -56,13 +58,21 @@ export default function TaskCard({
       </div>
 
       <div className="flex shrink-0 items-center gap-0.5">
-        <IconButton label="編集" onClick={onEdit}>
+        <IconButton label={t("common:button.edit")} onClick={onEdit}>
           <Pencil className="h-3.5 w-3.5" />
         </IconButton>
-        <IconButton label="完了" onClick={onComplete} variant="success">
+        <IconButton
+          label={t("common:button.complete")}
+          onClick={onComplete}
+          variant="success"
+        >
           <CheckCircle2 className="h-3.5 w-3.5" />
         </IconButton>
-        <IconButton label="削除" onClick={onDelete} variant="danger">
+        <IconButton
+          label={t("common:button.delete")}
+          onClick={onDelete}
+          variant="danger"
+        >
           <Trash2 className="h-3.5 w-3.5" />
         </IconButton>
       </div>

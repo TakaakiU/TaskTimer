@@ -1,0 +1,24 @@
+{
+  "app": {
+    "name": "TaskTimer"
+  },
+  "nav": {
+    "tasks": "タスク",
+    "summary": "サマリー",
+    "settings": "設定"
+  },
+  "button": {
+    "save": "保存",
+    "saving": "保存中…",
+    "cancel": "キャンセル",
+    "delete": "削除",
+    "ok": "OK",
+    "new": "新規",
+    "edit": "編集",
+    "complete": "完了"
+  },
+  "state": {
+    "loading": "読み込み中…",
+    "load_error": "読み込みエラー: {{message}}"
+  }
+}

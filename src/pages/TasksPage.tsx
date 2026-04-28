@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import ConfirmDialog from "../components/common/ConfirmDialog";
 import TaskForm from "../components/task/TaskForm";
 import TaskList from "../components/task/TaskList";
@@ -13,7 +14,12 @@ import {
 } from "../hooks/useTasks";
 import type { Task } from "../types/task";
 
+function asMessage(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
+
 export default function TasksPage() {
+  const { t } = useTranslation(["common", "tasks", "errors"]);
   const { data: tasks = [], isLoading, error } = useTasks("active");
   const createMut = useCreateTask();
   const updateMut = useUpdateTask();
@@ -32,6 +38,9 @@ export default function TasksPage() {
     setFormError(null);
   };
 
+  const translateError = (raw: string): string =>
+    t(raw, { ns: "errors", defaultValue: t("errors:unknown") });
+
   const handleSubmit = ({
     name,
     description,
@@ -40,8 +49,7 @@ export default function TasksPage() {
     description: string;
   }) => {
     setFormError(null);
-    const onError = (e: unknown) =>
-      setFormError(e instanceof Error ? e.message : String(e));
+    const onError = (e: unknown) => setFormError(translateError(asMessage(e)));
 
     if (editingTask) {
       updateMut.mutate(
@@ -61,7 +69,7 @@ export default function TasksPage() {
   return (
     <section className="flex flex-col gap-2">
       <header className="flex items-center justify-between">
-        <h2 className="text-base font-semibold">タスク</h2>
+        <h2 className="text-base font-semibold">{t("tasks:title")}</h2>
         <button
           type="button"
           onClick={() => {
@@ -71,27 +79,27 @@ export default function TasksPage() {
           className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2 py-1 text-xs text-white hover:bg-slate-800"
         >
           <Plus className="h-3.5 w-3.5" />
-          新規
+          {t("common:button.new")}
         </button>
       </header>
 
       {error && (
         <p className="rounded-md border border-red-200 bg-red-50 px-2 py-1.5 text-xs text-red-700">
-          読み込みエラー: {error instanceof Error ? error.message : String(error)}
+          {t("common:state.load_error", { message: asMessage(error) })}
         </p>
       )}
 
       {isLoading ? (
-        <p className="text-xs text-slate-500">読み込み中…</p>
+        <p className="text-xs text-slate-500">{t("common:state.loading")}</p>
       ) : (
         <TaskList
           tasks={tasks}
-          onEdit={(t) => {
-            setEditingTask(t);
+          onEdit={(task) => {
+            setEditingTask(task);
             setShowForm(true);
           }}
-          onComplete={(t) => completeMut.mutate(t.id)}
-          onDelete={(t) => setPendingDelete(t)}
+          onComplete={(task) => completeMut.mutate(task.id)}
+          onDelete={(task) => setPendingDelete(task)}
           onReorder={(ids) => reorderMut.mutate(ids)}
         />
       )}
@@ -108,9 +116,11 @@ export default function TasksPage() {
 
       {pendingDelete && (
         <ConfirmDialog
-          title="タスクを削除しますか？"
-          message={`「${pendingDelete.name}」と関連する工数記録もすべて削除されます。\nこの操作は取り消せません。`}
-          confirmLabel="削除"
+          title={t("tasks:delete_dialog.title")}
+          message={t("tasks:delete_dialog.message", {
+            name: pendingDelete.name,
+          })}
+          confirmLabel={t("common:button.delete")}
           variant="danger"
           onConfirm={() => {
             const id = pendingDelete.id;

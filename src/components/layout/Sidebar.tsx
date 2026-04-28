@@ -1,16 +1,18 @@
+import { BarChart3, ListChecks, Settings } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router-dom";
-import { ListChecks, BarChart3, Settings } from "lucide-react";
 
 const items = [
-  { to: "/", label: "タスク", Icon: ListChecks },
-  { to: "/summary", label: "サマリー", Icon: BarChart3 },
-  { to: "/settings", label: "設定", Icon: Settings },
+  { to: "/", labelKey: "nav.tasks", Icon: ListChecks },
+  { to: "/summary", labelKey: "nav.summary", Icon: BarChart3 },
+  { to: "/settings", labelKey: "nav.settings", Icon: Settings },
 ] as const;
 
 export default function Sidebar() {
+  const { t } = useTranslation("common");
   return (
     <nav className="flex w-14 flex-col items-center gap-1 border-r border-slate-200 bg-white py-2">
-      {items.map(({ to, label, Icon }) => (
+      {items.map(({ to, labelKey, Icon }) => (
         <NavLink
           key={to}
           to={to}
@@ -25,7 +27,7 @@ export default function Sidebar() {
           }
         >
           <Icon className="h-4 w-4" />
-          <span>{label}</span>
+          <span>{t(labelKey)}</span>
         </NavLink>
       ))}
     </nav>

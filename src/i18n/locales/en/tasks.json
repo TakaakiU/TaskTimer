@@ -1,0 +1,25 @@
+{
+  "title": "Tasks",
+  "status": {
+    "active": "Active",
+    "completed": "Completed",
+    "archived": "Archived"
+  },
+  "form": {
+    "title_create": "New Task",
+    "title_edit": "Edit Task",
+    "name_label": "Task name",
+    "name_placeholder": "e.g. Design review",
+    "description_label": "Notes (optional)"
+  },
+  "card": {
+    "drag_handle": "Drag to reorder"
+  },
+  "list": {
+    "empty": "No tasks yet. Click \"+ {{newLabel}}\" to add one."
+  },
+  "delete_dialog": {
+    "title": "Delete this task?",
+    "message": "\"{{name}}\" and all its time entries will be deleted.\nThis action cannot be undone."
+  }
+}

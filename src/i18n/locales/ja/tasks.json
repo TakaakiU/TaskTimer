@@ -1,0 +1,25 @@
+{
+  "title": "タスク",
+  "status": {
+    "active": "進行中",
+    "completed": "完了",
+    "archived": "アーカイブ"
+  },
+  "form": {
+    "title_create": "新規タスク",
+    "title_edit": "タスクを編集",
+    "name_label": "タスク名",
+    "name_placeholder": "例: 機能設計レビュー",
+    "description_label": "メモ（任意）"
+  },
+  "card": {
+    "drag_handle": "ドラッグして並び替え"
+  },
+  "list": {
+    "empty": "タスクがまだありません。「+ {{newLabel}}」から追加してください。"
+  },
+  "delete_dialog": {
+    "title": "タスクを削除しますか？",
+    "message": "「{{name}}」と関連する工数記録もすべて削除されます。\nこの操作は取り消せません。"
+  }
+}

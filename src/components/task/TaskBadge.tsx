@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { TaskStatus } from "../../types/task";
 
 const styles: Record<TaskStatus, string> = {
@@ -6,22 +7,17 @@ const styles: Record<TaskStatus, string> = {
   archived: "bg-slate-100 text-slate-500",
 };
 
-const labels: Record<TaskStatus, string> = {
-  active: "進行中",
-  completed: "完了",
-  archived: "アーカイブ",
-};
-
 type Props = {
   status: TaskStatus;
 };
 
 export default function TaskBadge({ status }: Props) {
+  const { t } = useTranslation("tasks");
   return (
     <span
       className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${styles[status]}`}
     >
-      {labels[status]}
+      {t(`status.${status}`)}
     </span>
   );
 }

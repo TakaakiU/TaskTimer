@@ -64,10 +64,10 @@ pub fn create_task(
 ) -> Result<Task, String> {
     let name = name.trim().to_string();
     if name.is_empty() {
-        return Err("タスク名は必須です".to_string());
+        return Err("errors.task.name_required".to_string());
     }
     if name.chars().count() > 200 {
-        return Err("タスク名は200文字以内で入力してください".to_string());
+        return Err("errors.task.name_too_long".to_string());
     }
 
     let conn = db.0.lock().map_err(|e| e.to_string())?;
@@ -113,10 +113,10 @@ pub fn update_task(
     let name = name.map(|s| s.trim().to_string());
     if let Some(ref n) = name {
         if n.is_empty() {
-            return Err("タスク名は必須です".to_string());
+            return Err("errors.task.name_required".to_string());
         }
         if n.chars().count() > 200 {
-            return Err("タスク名は200文字以内で入力してください".to_string());
+            return Err("errors.task.name_too_long".to_string());
         }
     }
 

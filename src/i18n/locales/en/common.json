@@ -1,0 +1,24 @@
+{
+  "app": {
+    "name": "TaskTimer"
+  },
+  "nav": {
+    "tasks": "Tasks",
+    "summary": "Summary",
+    "settings": "Settings"
+  },
+  "button": {
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "ok": "OK",
+    "new": "New",
+    "edit": "Edit",
+    "complete": "Complete"
+  },
+  "state": {
+    "loading": "Loading…",
+    "load_error": "Failed to load: {{message}}"
+  }
+}
