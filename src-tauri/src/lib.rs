@@ -1,3 +1,4 @@
+mod commands;
 mod db;
 
 use std::sync::Mutex;
@@ -13,7 +14,14 @@ pub fn run() {
             app.manage(AppDb(Mutex::new(conn)));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![])
+        .invoke_handler(tauri::generate_handler![
+            commands::tasks::get_tasks,
+            commands::tasks::create_task,
+            commands::tasks::update_task,
+            commands::tasks::complete_task,
+            commands::tasks::delete_task,
+            commands::tasks::reorder_tasks,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
