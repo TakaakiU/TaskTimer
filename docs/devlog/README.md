@@ -17,6 +17,7 @@ Phase 1 は更に 7 マイルストーンに分割：
 | M0 | プロジェクト雛形・ルーティング・Tailwind | [M0-scaffolding.md](./M0-scaffolding.md) |
 | M1 | SQLite スキーマとマイグレーション | [M1-sqlite-layer.md](./M1-sqlite-layer.md) |
 | M2 | タスク CRUD（並び替え含む） | [M2-task-crud.md](./M2-task-crud.md) |
+| M2.5 | 多言語対応（i18n）導入 | [M2.5-i18n.md](./M2.5-i18n.md) |
 | M3 | タイマー & 工数エントリ | 予定 |
 | M4 | スナップショットとクラッシュ復元 | 予定 |
 | M5 | サマリー（Recharts でグラフ） | 予定 |
@@ -38,6 +39,7 @@ Phase 1 は更に 7 マイルストーンに分割：
 | グラフ | Recharts 2（M5 で導入予定） |
 | ドラッグ&ドロップ | dnd-kit |
 | アイコン | lucide-react |
+| 多言語対応 | i18next + react-i18next（ja / en） |
 
 ## 読み方
 
