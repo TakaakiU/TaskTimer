@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import ConfirmDialog from "../components/common/ConfirmDialog";
+import AdjustDialog from "../components/timer/AdjustDialog";
 import TaskForm from "../components/task/TaskForm";
 import TaskList from "../components/task/TaskList";
 import {
@@ -12,11 +13,19 @@ import {
   useTasks,
   useUpdateTask,
 } from "../hooks/useTasks";
+import { useTimerStore } from "../stores/timerStore";
 import type { Task } from "../types/task";
 
 function asMessage(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
+
+type PendingStop = {
+  entryId: string;
+  fromTaskName: string;
+  rawSeconds: number;
+  switchTo: { taskId: string; taskName: string } | null;
+};
 
 export default function TasksPage() {
   const { t } = useTranslation(["common", "tasks", "errors"]);
@@ -27,10 +36,18 @@ export default function TasksPage() {
   const deleteMut = useDeleteTask();
   const reorderMut = useReorderTasks();
 
+  const runningEntry = useTimerStore((s) => s.runningEntry);
+  const elapsedSeconds = useTimerStore((s) => s.elapsedSeconds);
+  const startTimer = useTimerStore((s) => s.start);
+  const stopTimer = useTimerStore((s) => s.stop);
+
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Task | null>(null);
+  const [pendingStop, setPendingStop] = useState<PendingStop | null>(null);
+  const [timerError, setTimerError] = useState<string | null>(null);
+  const [timerPending, setTimerPending] = useState(false);
 
   const closeForm = () => {
     setShowForm(false);
@@ -64,6 +81,56 @@ export default function TasksPage() {
     }
   };
 
+  const taskNameOf = (taskId: string): string =>
+    tasks.find((task) => task.id === taskId)?.name ?? "—";
+
+  const handleTimerToggle = async (task: Task) => {
+    setTimerError(null);
+    const current = useTimerStore.getState().runningEntry;
+    if (current) {
+      const isSame = current.task_id === task.id;
+      setPendingStop({
+        entryId: current.id,
+        fromTaskName: taskNameOf(current.task_id),
+        rawSeconds: useTimerStore.getState().elapsedSeconds,
+        switchTo: isSame ? null : { taskId: task.id, taskName: task.name },
+      });
+      return;
+    }
+
+    setTimerPending(true);
+    try {
+      await startTimer(task.id);
+    } catch (e) {
+      setTimerError(translateError(asMessage(e)));
+    } finally {
+      setTimerPending(false);
+    }
+  };
+
+  const handleConfirmStop = async (adjustmentSeconds: number) => {
+    if (!pendingStop) return;
+    setTimerPending(true);
+    setTimerError(null);
+    try {
+      await stopTimer(adjustmentSeconds);
+      if (pendingStop.switchTo) {
+        await startTimer(pendingStop.switchTo.taskId);
+      }
+      setPendingStop(null);
+    } catch (e) {
+      setTimerError(translateError(asMessage(e)));
+    } finally {
+      setTimerPending(false);
+    }
+  };
+
+  const handleCancelStop = () => {
+    if (timerPending) return;
+    setPendingStop(null);
+    setTimerError(null);
+  };
+
   const isFormPending = createMut.isPending || updateMut.isPending;
 
   return (
@@ -89,11 +156,20 @@ export default function TasksPage() {
         </p>
       )}
 
+      {!pendingStop && timerError && (
+        <p className="rounded-md border border-red-200 bg-red-50 px-2 py-1.5 text-xs text-red-700">
+          {timerError}
+        </p>
+      )}
+
       {isLoading ? (
         <p className="text-xs text-slate-500">{t("common:state.loading")}</p>
       ) : (
         <TaskList
           tasks={tasks}
+          runningTaskId={runningEntry?.task_id ?? null}
+          elapsedSeconds={elapsedSeconds}
+          timerPending={timerPending}
           onEdit={(task) => {
             setEditingTask(task);
             setShowForm(true);
@@ -101,6 +177,7 @@ export default function TasksPage() {
           onComplete={(task) => completeMut.mutate(task.id)}
           onDelete={(task) => setPendingDelete(task)}
           onReorder={(ids) => reorderMut.mutate(ids)}
+          onTimerToggle={handleTimerToggle}
         />
       )}
 
@@ -128,6 +205,18 @@ export default function TasksPage() {
             deleteMut.mutate(id);
           }}
           onCancel={() => setPendingDelete(null)}
+        />
+      )}
+
+      {pendingStop && (
+        <AdjustDialog
+          taskName={pendingStop.fromTaskName}
+          rawSeconds={pendingStop.rawSeconds}
+          pending={timerPending}
+          errorMessage={timerError}
+          switchingToTaskName={pendingStop.switchTo?.taskName}
+          onConfirm={handleConfirmStop}
+          onCancel={handleCancelStop}
         />
       )}
     </section>

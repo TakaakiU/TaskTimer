@@ -3,5 +3,13 @@
   "task": {
     "name_required": "タスク名は必須です",
     "name_too_long": "タスク名は200文字以内で入力してください"
+  },
+  "timer": {
+    "another_running": "別のタスクの計測が実行中です。先に停止してください。",
+    "task_not_found": "対象のタスクが見つかりません",
+    "already_stopped": "このエントリは既に停止しています"
+  },
+  "entry": {
+    "duration_negative": "工数は0秒以上で入力してください"
   }
 }

@@ -1,0 +1,19 @@
+{
+  "button": {
+    "start": "計測開始",
+    "stop": "計測停止",
+    "switch": "このタスクに切替"
+  },
+  "adjust": {
+    "title_stop": "計測を終了",
+    "title_switch": "計測タスクを切替",
+    "message_stop": "「{{name}}」の計測を終了します。必要なら所要時間を調整してください。",
+    "message_switch": "「{{from}}」を停止して「{{to}}」を開始します。{{from}} の時間を調整できます。",
+    "measured": "実測時間",
+    "final_label": "確定する時間",
+    "reset": "実測値に戻す",
+    "adjustment_hint": "調整値: {{sign}}{{value}}",
+    "confirm_stop": "停止して保存",
+    "confirm_switch": "停止 → 切替"
+  }
+}

@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useTimerLifecycle } from "../../hooks/useTimer";
 import Sidebar from "./Sidebar";
 
 type Props = {
@@ -8,6 +9,7 @@ type Props = {
 
 export default function AppShell({ children }: Props) {
   const { t } = useTranslation("common");
+  useTimerLifecycle();
   return (
     <div className="flex h-full w-full flex-col bg-slate-50 text-slate-900">
       <header className="flex items-center justify-between border-b border-slate-200 bg-white px-3 py-2">

@@ -1,7 +1,15 @@
-import { CheckCircle2, GripVertical, Pencil, Trash2 } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock,
+  GripVertical,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 import type { CSSProperties, HTMLAttributes } from "react";
 import { useTranslation } from "react-i18next";
 import type { Task } from "../../types/task";
+import TimerButton from "../timer/TimerButton";
+import TimerDisplay from "../timer/TimerDisplay";
 
 type DragHandleProps = HTMLAttributes<HTMLButtonElement> & {
   ref?: React.Ref<HTMLButtonElement>;
@@ -11,7 +19,12 @@ type Props = {
   task: Task;
   style?: CSSProperties;
   isDragging?: boolean;
+  isTimerRunning?: boolean;
+  isOtherTimerRunning?: boolean;
+  elapsedSeconds?: number;
+  timerPending?: boolean;
   dragHandleProps?: DragHandleProps;
+  onTimerToggle: () => void;
   onEdit: () => void;
   onComplete: () => void;
   onDelete: () => void;
@@ -21,20 +34,34 @@ export default function TaskCard({
   task,
   style,
   isDragging,
+  isTimerRunning = false,
+  isOtherTimerRunning = false,
+  elapsedSeconds = 0,
+  timerPending,
   dragHandleProps,
+  onTimerToggle,
   onEdit,
   onComplete,
   onDelete,
 }: Props) {
   const { t } = useTranslation(["common", "tasks"]);
+
+  const timerState: "idle" | "running" | "other_running" = isTimerRunning
+    ? "running"
+    : isOtherTimerRunning
+      ? "other_running"
+      : "idle";
+
   return (
     <div
       style={style}
       className={[
-        "flex items-start gap-1 rounded-md border bg-white p-2 shadow-sm",
-        isDragging
-          ? "border-slate-400 opacity-60"
-          : "border-slate-200 hover:border-slate-300",
+        "flex items-stretch gap-1 rounded-md border bg-white p-2 shadow-sm transition-colors",
+        isTimerRunning
+          ? "border-emerald-400 ring-1 ring-emerald-200"
+          : isDragging
+            ? "border-slate-400 opacity-60"
+            : "border-slate-200 hover:border-slate-300",
       ].join(" ")}
     >
       <button
@@ -55,26 +82,39 @@ export default function TaskCard({
             {task.description}
           </p>
         )}
+        {isTimerRunning && (
+          <p className="mt-1 flex items-center gap-1 text-xs">
+            <Clock className="h-3 w-3 text-emerald-600" />
+            <TimerDisplay seconds={elapsedSeconds} active />
+          </p>
+        )}
       </div>
 
-      <div className="flex shrink-0 items-center gap-0.5">
-        <IconButton label={t("common:button.edit")} onClick={onEdit}>
-          <Pencil className="h-3.5 w-3.5" />
-        </IconButton>
-        <IconButton
-          label={t("common:button.complete")}
-          onClick={onComplete}
-          variant="success"
-        >
-          <CheckCircle2 className="h-3.5 w-3.5" />
-        </IconButton>
-        <IconButton
-          label={t("common:button.delete")}
-          onClick={onDelete}
-          variant="danger"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-        </IconButton>
+      <div className="flex shrink-0 flex-col items-end justify-between gap-1">
+        <TimerButton
+          state={timerState}
+          onClick={onTimerToggle}
+          disabled={timerPending}
+        />
+        <div className="flex gap-0.5">
+          <IconButton label={t("common:button.edit")} onClick={onEdit}>
+            <Pencil className="h-3 w-3" />
+          </IconButton>
+          <IconButton
+            label={t("common:button.complete")}
+            onClick={onComplete}
+            variant="success"
+          >
+            <CheckCircle2 className="h-3 w-3" />
+          </IconButton>
+          <IconButton
+            label={t("common:button.delete")}
+            onClick={onDelete}
+            variant="danger"
+          >
+            <Trash2 className="h-3 w-3" />
+          </IconButton>
+        </div>
       </div>
     </div>
   );

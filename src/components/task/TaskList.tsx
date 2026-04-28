@@ -20,18 +20,26 @@ import TaskCard from "./TaskCard";
 
 type Props = {
   tasks: Task[];
+  runningTaskId: string | null;
+  elapsedSeconds: number;
+  timerPending?: boolean;
   onEdit: (task: Task) => void;
   onComplete: (task: Task) => void;
   onDelete: (task: Task) => void;
   onReorder: (orderedIds: string[]) => void;
+  onTimerToggle: (task: Task) => void;
 };
 
 export default function TaskList({
   tasks,
+  runningTaskId,
+  elapsedSeconds,
+  timerPending,
   onEdit,
   onComplete,
   onDelete,
   onReorder,
+  onTimerToggle,
 }: Props) {
   const { t } = useTranslation(["common", "tasks"]);
   const [items, setItems] = useState<Task[]>(tasks);
@@ -74,15 +82,24 @@ export default function TaskList({
         strategy={verticalListSortingStrategy}
       >
         <ul className="flex flex-col gap-1.5">
-          {items.map((task) => (
-            <SortableRow
-              key={task.id}
-              task={task}
-              onEdit={() => onEdit(task)}
-              onComplete={() => onComplete(task)}
-              onDelete={() => onDelete(task)}
-            />
-          ))}
+          {items.map((task) => {
+            const isRunning = runningTaskId === task.id;
+            const isOtherRunning = runningTaskId !== null && !isRunning;
+            return (
+              <SortableRow
+                key={task.id}
+                task={task}
+                isTimerRunning={isRunning}
+                isOtherTimerRunning={isOtherRunning}
+                elapsedSeconds={isRunning ? elapsedSeconds : 0}
+                timerPending={timerPending}
+                onTimerToggle={() => onTimerToggle(task)}
+                onEdit={() => onEdit(task)}
+                onComplete={() => onComplete(task)}
+                onDelete={() => onDelete(task)}
+              />
+            );
+          })}
         </ul>
       </SortableContext>
     </DndContext>
@@ -91,12 +108,27 @@ export default function TaskList({
 
 type RowProps = {
   task: Task;
+  isTimerRunning: boolean;
+  isOtherTimerRunning: boolean;
+  elapsedSeconds: number;
+  timerPending?: boolean;
+  onTimerToggle: () => void;
   onEdit: () => void;
   onComplete: () => void;
   onDelete: () => void;
 };
 
-function SortableRow({ task, onEdit, onComplete, onDelete }: RowProps) {
+function SortableRow({
+  task,
+  isTimerRunning,
+  isOtherTimerRunning,
+  elapsedSeconds,
+  timerPending,
+  onTimerToggle,
+  onEdit,
+  onComplete,
+  onDelete,
+}: RowProps) {
   const {
     attributes,
     listeners,
@@ -117,7 +149,12 @@ function SortableRow({ task, onEdit, onComplete, onDelete }: RowProps) {
       <TaskCard
         task={task}
         isDragging={isDragging}
+        isTimerRunning={isTimerRunning}
+        isOtherTimerRunning={isOtherTimerRunning}
+        elapsedSeconds={elapsedSeconds}
+        timerPending={timerPending}
         dragHandleProps={{ ref: setActivatorNodeRef, ...listeners }}
+        onTimerToggle={onTimerToggle}
         onEdit={onEdit}
         onComplete={onComplete}
         onDelete={onDelete}

@@ -1,0 +1,19 @@
+{
+  "button": {
+    "start": "Start timer",
+    "stop": "Stop timer",
+    "switch": "Switch to this task"
+  },
+  "adjust": {
+    "title_stop": "Stop timer",
+    "title_switch": "Switch tracked task",
+    "message_stop": "Stopping the timer for \"{{name}}\". Adjust the duration if needed.",
+    "message_switch": "Stop \"{{from}}\" and start \"{{to}}\". You can adjust the duration of {{from}}.",
+    "measured": "Measured",
+    "final_label": "Final duration",
+    "reset": "Reset to measured",
+    "adjustment_hint": "Adjustment: {{sign}}{{value}}",
+    "confirm_stop": "Stop & save",
+    "confirm_switch": "Stop & switch"
+  }
+}
