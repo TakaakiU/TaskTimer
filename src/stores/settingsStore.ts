@@ -81,14 +81,14 @@ export const useSettingsStore = create<State & Actions>((set, get) => ({
   },
 
   set: async (key, value) => {
-    const next: Settings = { ...get().settings, [key]: value };
+    const previous = get().settings;
+    const next: Settings = { ...previous, [key]: value };
     set({ settings: next });
     try {
       await settingsCommands.update(key, serialize(key, value));
     } catch (err) {
       console.error("settings update failed", key, err);
-      // rollback
-      set({ settings: get().settings });
+      set({ settings: previous });
     }
   },
 }));
