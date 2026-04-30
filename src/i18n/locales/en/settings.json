@@ -17,11 +17,11 @@
   },
   "confirm_on_stop": {
     "label": "Confirm on stop",
-    "description": "Turn on to open an adjust dialog when you press ■, so you can fine-tune the duration before saving"
+    "description": "Turn on to open an adjust dialog when stopping (■) or switching tasks, so you can fine-tune the duration"
   },
   "concurrency": {
     "label": "Concurrent timer mode",
-    "description": "Turn on to track multiple tasks at the same time. When off, pressing ▶ on another task asks to switch."
+    "description": "Turn on to track multiple tasks at the same time. When off, pressing ▶ on another task stops the existing timer and switches"
   },
   "snapshot_interval": {
     "label": "Snapshot interval",

@@ -17,11 +17,11 @@
   },
   "confirm_on_stop": {
     "label": "停止時に確認ダイアログを表示",
-    "description": "オンにすると ■ ボタン押下で AdjustDialog が開き、停止前に時間を調整できます"
+    "description": "オンにすると ■ や別タスクへの切替時に AdjustDialog が開き、停止前に時間を調整できます"
   },
   "concurrency": {
     "label": "並行計測モード",
-    "description": "オンで複数のタスクを同時に計測できます。オフのときは別タスクの ▶ で切替の確認が出ます"
+    "description": "オンにすると複数のタスクを同時に計測できます。オフのときは別タスクの ▶ で既存のタイマーが停止して切り替わります"
   },
   "snapshot_interval": {
     "label": "スナップショット保存間隔",
