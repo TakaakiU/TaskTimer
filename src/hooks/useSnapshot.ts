@@ -39,32 +39,43 @@ export function ageSeconds(recovery: Recovery): number {
 }
 
 /**
- * Fetches recoveries on mount and exposes only those that look stale.
- * `resolved` re-runs the lookup after the user resolves one.
+ * Builds a fixed queue of stale recoveries on mount. Decisions are tracked
+ * locally via dequeue() rather than re-querying the backend, because
+ * useSnapshotPersistence runs in parallel and refreshes every running entry's
+ * snapshot timestamp - that would mask remaining stale entries on a refetch
+ * and silently skip the rest of the queue.
  */
-export function useRecoveryCheck() {
-  const [pending, setPending] = useState<Recovery[] | null>(null);
-
-  const refresh = async () => {
-    try {
-      const recoveries = await snapshotCommands.getRecoveries();
-      const stale = recoveries.filter(
-        (r) => ageSeconds(r) > STALE_THRESHOLD_SEC,
-      );
-      setPending(stale);
-    } catch (err) {
-      console.error("recovery check failed", err);
-      setPending([]);
-    }
-  };
+export function useRecoveryQueue() {
+  const [queue, setQueue] = useState<Recovery[] | null>(null);
 
   useEffect(() => {
-    void refresh();
+    let active = true;
+    void snapshotCommands
+      .getRecoveries()
+      .then((all) => {
+        if (!active) return;
+        const stale = all.filter(
+          (r) => ageSeconds(r) > STALE_THRESHOLD_SEC,
+        );
+        setQueue(stale);
+      })
+      .catch((err) => {
+        if (!active) return;
+        console.error("recovery check failed", err);
+        setQueue([]);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
+  const dequeue = (entryId: string) => {
+    setQueue((q) => (q ? q.filter((r) => r.entry.id !== entryId) : []));
+  };
+
   return {
-    pending: pending ?? [],
-    isChecking: pending === null,
-    refresh,
+    queue: queue ?? [],
+    isChecking: queue === null,
+    dequeue,
   };
 }

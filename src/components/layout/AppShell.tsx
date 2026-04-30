@@ -3,7 +3,7 @@ import { ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useTimerLifecycle } from "../../hooks/useTimer";
 import {
-  useRecoveryCheck,
+  useRecoveryQueue,
   useSnapshotPersistence,
 } from "../../hooks/useSnapshot";
 import { snapshotCommands } from "../../lib/tauriCommands";
@@ -24,7 +24,7 @@ export default function AppShell({ children }: Props) {
 
   const runningCount = useTimerStore((s) => s.runningEntries.length);
   const hydrate = useTimerStore((s) => s.hydrate);
-  const { pending, refresh } = useRecoveryCheck();
+  const { queue: pending, dequeue } = useRecoveryQueue();
   const { data: tasks = [] } = useTasks("active");
   const [resolvingId, setResolvingId] = useState<string | null>(null);
 
@@ -35,7 +35,7 @@ export default function AppShell({ children }: Props) {
     setResolvingId(entryId);
     try {
       await snapshotCommands.resolve(entryId, action);
-      await refresh();
+      dequeue(entryId);
       await hydrate();
     } catch (err) {
       console.error("recovery resolve failed", err);
