@@ -29,4 +29,29 @@ export default defineConfig(async () => ({
       ignored: ["**/src-tauri/**"],
     },
   },
+
+  build: {
+    // Split heavy third-party deps into their own chunks so the main bundle
+    // stays under the 500 KB warning threshold and Recharts (only used on
+    // the Summary page) is not paid for on first paint.
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          recharts: ["recharts"],
+          i18n: [
+            "i18next",
+            "react-i18next",
+            "i18next-browser-languagedetector",
+          ],
+          dnd: [
+            "@dnd-kit/core",
+            "@dnd-kit/sortable",
+            "@dnd-kit/utilities",
+          ],
+          "react-vendor": ["react", "react-dom", "react-router-dom"],
+          "tanstack-query": ["@tanstack/react-query"],
+        },
+      },
+    },
+  },
 }));
