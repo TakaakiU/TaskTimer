@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use rusqlite::{params, OptionalExtension};
+use rusqlite::{params, Connection, OptionalExtension};
 use serde::Serialize;
 use tauri::State;
 use uuid::Uuid;
@@ -13,17 +13,14 @@ pub struct Recovery {
     pub latest_snapshot_at: Option<String>,
 }
 
-#[tauri::command]
-pub fn save_snapshot(db: State<'_, AppDb>, entry_id: String) -> Result<(), String> {
-    let conn = db.0.lock().map_err(|e| e.to_string())?;
-    let entry = fetch_entry(&conn, &entry_id)?;
-    if entry.ended_at.is_some() {
-        return Ok(());
-    }
-
+fn refresh_snapshot(
+    conn: &Connection,
+    task_id: &str,
+    started_at: &str,
+) -> Result<(), String> {
     conn.execute(
         "DELETE FROM snapshots WHERE task_id = ?1 AND started_at = ?2",
-        params![entry.task_id, entry.started_at],
+        params![task_id, started_at],
     )
     .map_err(|e| e.to_string())?;
 
@@ -32,10 +29,20 @@ pub fn save_snapshot(db: State<'_, AppDb>, entry_id: String) -> Result<(), Strin
     conn.execute(
         "INSERT INTO snapshots (id, task_id, started_at, snapshot_at, type)
          VALUES (?1, ?2, ?3, ?4, 'periodic')",
-        params![id, entry.task_id, entry.started_at, snapshot_at],
+        params![id, task_id, started_at, snapshot_at],
     )
     .map_err(|e| e.to_string())?;
     Ok(())
+}
+
+#[tauri::command]
+pub fn save_snapshot(db: State<'_, AppDb>, entry_id: String) -> Result<(), String> {
+    let conn = db.0.lock().map_err(|e| e.to_string())?;
+    let entry = fetch_entry(&conn, &entry_id)?;
+    if entry.ended_at.is_some() {
+        return Ok(());
+    }
+    refresh_snapshot(&conn, &entry.task_id, &entry.started_at)
 }
 
 #[tauri::command]
@@ -83,11 +90,10 @@ pub fn resolve_recovery(
 
     match action.as_str() {
         "continue" => {
-            conn.execute(
-                "DELETE FROM snapshots WHERE task_id = ?1 AND started_at = ?2",
-                params![entry.task_id, entry.started_at],
-            )
-            .map_err(|e| e.to_string())?;
+            // Refresh the snapshot timestamp to "now" so the next
+            // get_recoveries call sees this entry as fresh and the
+            // recovery dialog does not loop on the same entry.
+            refresh_snapshot(&conn, &entry.task_id, &entry.started_at)?;
             Ok(Some(entry))
         }
         "cap" => {
