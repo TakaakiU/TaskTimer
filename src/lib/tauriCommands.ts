@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import type { Recovery, RecoveryAction } from "../types/snapshot";
 import type { Task, TaskInput, TaskStatus, TaskUpdate } from "../types/task";
 import type { TimeEntry } from "../types/timeEntry";
 
@@ -40,4 +41,11 @@ export const entryCommands = {
       note: fields.note,
     }),
   remove: (id: string) => invoke<void>("delete_entry", { id }),
+};
+
+export const snapshotCommands = {
+  save: (entryId: string) => invoke<void>("save_snapshot", { entryId }),
+  getRecoveries: () => invoke<Recovery[]>("get_recoveries"),
+  resolve: (entryId: string, action: RecoveryAction) =>
+    invoke<TimeEntry | null>("resolve_recovery", { entryId, action }),
 };

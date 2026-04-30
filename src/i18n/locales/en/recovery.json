@@ -1,0 +1,11 @@
+{
+  "title": "Recover unfinished timer",
+  "message": "There were timers still running when the app last closed. What would you like to do?",
+  "last_seen": "Last recorded: {{ago}} ago",
+  "remaining": "{{count}} more pending",
+  "action": {
+    "continue": "Keep tracking",
+    "cap": "Stop at last record",
+    "delete": "Discard this entry"
+  }
+}

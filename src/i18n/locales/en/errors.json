@@ -11,5 +11,8 @@
   },
   "entry": {
     "duration_negative": "Duration must be 0 seconds or more"
+  },
+  "recovery": {
+    "invalid_action": "Invalid recovery action"
   }
 }

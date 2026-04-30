@@ -1,8 +1,16 @@
 import { Activity } from "lucide-react";
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useTimerLifecycle } from "../../hooks/useTimer";
+import {
+  useRecoveryCheck,
+  useSnapshotPersistence,
+} from "../../hooks/useSnapshot";
+import { snapshotCommands } from "../../lib/tauriCommands";
 import { useTimerStore } from "../../stores/timerStore";
+import { useTasks } from "../../hooks/useTasks";
+import type { RecoveryAction } from "../../types/snapshot";
+import RestoreDialog from "../common/RestoreDialog";
 import Sidebar from "./Sidebar";
 
 type Props = {
@@ -12,7 +20,29 @@ type Props = {
 export default function AppShell({ children }: Props) {
   const { t } = useTranslation(["common", "timer"]);
   useTimerLifecycle();
+  useSnapshotPersistence();
+
   const runningCount = useTimerStore((s) => s.runningEntries.length);
+  const hydrate = useTimerStore((s) => s.hydrate);
+  const { pending, refresh } = useRecoveryCheck();
+  const { data: tasks = [] } = useTasks("active");
+  const [resolvingId, setResolvingId] = useState<string | null>(null);
+
+  const taskNameFor = (taskId: string): string =>
+    tasks.find((task) => task.id === taskId)?.name ?? "—";
+
+  const handleResolve = async (entryId: string, action: RecoveryAction) => {
+    setResolvingId(entryId);
+    try {
+      await snapshotCommands.resolve(entryId, action);
+      await refresh();
+      await hydrate();
+    } catch (err) {
+      console.error("recovery resolve failed", err);
+    } finally {
+      setResolvingId(null);
+    }
+  };
 
   return (
     <div className="flex h-full w-full flex-col bg-slate-50 text-slate-900">
@@ -29,6 +59,15 @@ export default function AppShell({ children }: Props) {
         <Sidebar />
         <main className="flex-1 overflow-y-auto p-3">{children}</main>
       </div>
+
+      {pending.length > 0 && (
+        <RestoreDialog
+          recoveries={pending}
+          taskNameFor={taskNameFor}
+          pendingEntryId={resolvingId}
+          onResolve={handleResolve}
+        />
+      )}
     </div>
   );
 }

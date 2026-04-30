@@ -27,6 +27,9 @@ pub fn run() {
             commands::entries::get_entries,
             commands::entries::update_entry,
             commands::entries::delete_entry,
+            commands::snapshot::save_snapshot,
+            commands::snapshot::get_recoveries,
+            commands::snapshot::resolve_recovery,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

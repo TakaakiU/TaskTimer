@@ -1,5 +1,6 @@
 import jaCommon from "./locales/ja/common.json";
 import jaErrors from "./locales/ja/errors.json";
+import jaRecovery from "./locales/ja/recovery.json";
 import jaSettings from "./locales/ja/settings.json";
 import jaSummary from "./locales/ja/summary.json";
 import jaTasks from "./locales/ja/tasks.json";
@@ -7,6 +8,7 @@ import jaTimer from "./locales/ja/timer.json";
 
 import enCommon from "./locales/en/common.json";
 import enErrors from "./locales/en/errors.json";
+import enRecovery from "./locales/en/recovery.json";
 import enSettings from "./locales/en/settings.json";
 import enSummary from "./locales/en/summary.json";
 import enTasks from "./locales/en/tasks.json";
@@ -19,6 +21,7 @@ export const resources = {
     timer: jaTimer,
     summary: jaSummary,
     settings: jaSettings,
+    recovery: jaRecovery,
     errors: jaErrors,
   },
   en: {
@@ -27,6 +30,7 @@ export const resources = {
     timer: enTimer,
     summary: enSummary,
     settings: enSettings,
+    recovery: enRecovery,
     errors: enErrors,
   },
 } as const;
@@ -40,6 +44,7 @@ export const namespaces = [
   "timer",
   "summary",
   "settings",
+  "recovery",
   "errors",
 ] as const;
 export const defaultNS = "common";

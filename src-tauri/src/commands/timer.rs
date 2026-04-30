@@ -90,5 +90,11 @@ pub fn stop_timer(
     )
     .map_err(|e| e.to_string())?;
 
+    conn.execute(
+        "DELETE FROM snapshots WHERE task_id = ?1 AND started_at = ?2",
+        params![entry.task_id, entry.started_at],
+    )
+    .map_err(|e| e.to_string())?;
+
     fetch_entry(&conn, &entry_id)
 }
