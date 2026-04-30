@@ -233,6 +233,72 @@ npx vite build          # 347 KB / gzip 111 KB
 feat(snapshot): periodic snapshots and recovery dialog (M4)
 ```
 
+## ポストモーテム：「continue」アクションで同じタスクが再表示される
+
+実機で 3 件並走の復元シナリオを試したユーザーから報告されたバグ。1 件目で「そのまま計測を継続」を押しても次のエントリに進まず、同じタスクのダイアログが繰り返し表示される。
+
+### 原因
+
+`resolve_recovery` の `continue` ブランチが **既存スナップショットを `DELETE` するだけで新規 `INSERT` をしていなかった**：
+
+```rust
+// Before（バグ版）
+"continue" => {
+    conn.execute(
+        "DELETE FROM snapshots WHERE task_id = ?1 AND started_at = ?2",
+        params![entry.task_id, entry.started_at],
+    )?;
+    Ok(Some(entry))
+}
+```
+
+直後にフロントが `refresh()` → `get_recoveries()` を呼ぶと：
+
+1. エントリは `ended_at IS NULL` のまま（continue は entry を変更しない）
+2. snapshots テーブルは空（直前に削除した）
+3. `latest_snapshot_at = None` で返る
+4. フロントの `ageSeconds()` は `latest_snapshot_at ?? entry.started_at` で fallback
+5. `started_at` は元々の計測開始時刻 → 60 秒以上前 → **stale 判定再発動**
+6. 同じエントリがダイアログに再出現
+
+`cap` と `delete` は entry の `ended_at` を埋める／行ごと消すので `get_recoveries` の `WHERE ended_at IS NULL` から外れて再表示されない。`continue` だけが落とし穴だった。
+
+### 修正
+
+`continue` でも **`snapshot_at = now()` の行を 1 つ INSERT** することで、以降の `get_recoveries` で `latest_snapshot_at` が「今」になる → ageSeconds ≈ 0 → stale 判定から外れる。`save_snapshot` の DELETE + INSERT パターンと同じなので `refresh_snapshot()` ヘルパに抽出して共通化：
+
+```rust
+fn refresh_snapshot(conn: &Connection, task_id: &str, started_at: &str) -> Result<(), String> {
+    conn.execute(
+        "DELETE FROM snapshots WHERE task_id = ?1 AND started_at = ?2",
+        params![task_id, started_at],
+    )?;
+    let id = Uuid::new_v4().to_string();
+    let snapshot_at = Utc::now().to_rfc3339();
+    conn.execute(
+        "INSERT INTO snapshots (id, task_id, started_at, snapshot_at, type)
+         VALUES (?1, ?2, ?3, ?4, 'periodic')",
+        params![id, task_id, started_at, snapshot_at],
+    )?;
+    Ok(())
+}
+
+"continue" => {
+    refresh_snapshot(&conn, &entry.task_id, &entry.started_at)?;
+    Ok(Some(entry))
+}
+```
+
+### 教訓
+
+「`get_recoveries` が同じ結果を返し続けても破綻しない設計」を意識する必要があった。本来は **フロント側もキューを保持して dequeue する** ほうが堅牢（バックエンドの整合性に依らずダイアログを進められる）。今回は最小修正で済ませたが、フロントのキュー化は `priority` モード追加時のリファクタとあわせて検討する。
+
+修正コミット：
+
+```
+fix(snapshot): refresh snapshot timestamp on continue action
+```
+
 ## 次へ
 
 M5（サマリー）に進む。M3.5 で約束した「合計工数（重複あり）」と「実働時間（壁時計ユニーク）」の 2 指標を `get_summary` で計算し、Recharts でタスク別バーと日別積み上げを描く。並行計測の重なりが視覚化されるところが見せ場。
