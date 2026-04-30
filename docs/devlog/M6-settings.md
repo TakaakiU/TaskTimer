@@ -311,6 +311,79 @@ npx vite build          # 750 KB / gzip 223 KB
 feat(settings): settings page wires all M6 prefs to backend (M6)
 ```
 
+## ポストフィット：実機検証後の調整
+
+実機で触ってもらった後、いくつかの体感修正：
+
+### 既定値を見直し
+
+| 設定 | 旧既定 | 新既定 | 理由 |
+|---|---|---|---|
+| `concurrency_mode` | `concurrent` | **`single`** | ほとんどのユースケースは「いま 1 件のことに集中している」が普通で、並走は意図的なオプトイン。誤って複数同時起動するリスクを避けるなら `single` が初期値として穏当 |
+| `confirm_on_stop` | `true` | **`false`** | ほとんどの停止操作は調整不要。毎回ダイアログが出るのが煩わしいので、AdjustDialog は **オプトイン** にした |
+
+`schema.sql` と `MIGRATION_V2` の INSERT 文、TS 側の `DEFAULT_SETTINGS` を同時に更新。既存 v2 ユーザは `INSERT OR IGNORE` のおかげで触られない（自分のピックが温存される）。
+
+### 並行モードの UI を Toggle に
+
+「並行 / 単一」のドロップダウンは概念的に分かりにくかったので、**「並行計測モード」のオン／オフトグル** に変更：
+
+```tsx
+<SettingToggle
+  label={t("settings:concurrency.label")}
+  description={t("settings:concurrency.description")}
+  value={settings.concurrency_mode === "concurrent"}
+  onChange={(next) =>
+    setSetting("concurrency_mode", next ? "concurrent" : "single")
+  }
+/>
+```
+
+DB 上の `concurrency_mode` 文字列は `'concurrent' | 'single'` のまま（後方互換）。**UI レイヤーで bool ↔ enum 変換** を吸収するパターン。説明文も「オンで何ができるか」を主役にした：
+
+> オンで複数のタスクを同時に計測できます。オフのときは別タスクの ▶ で切替の確認が出ます
+
+`confirm_on_stop` の説明も同じトーンで、「オンにすると…」で始める形式に整えた。
+
+### 「リセット」セクションを最下部に追加
+
+設定をいじってわからなくなった人向けに、画面最下部に 2 つのボタンを追加：
+
+- **ウィンドウサイズを規定値に戻す**（ボーダーボタン）
+- **すべての設定を規定値に戻す**（赤ボーダー＋ ConfirmDialog 経由）
+
+```tsx
+const handleResetAll = async () => {
+  for (const key of Object.keys(DEFAULT_SETTINGS) as SettingsKey[]) {
+    await setSetting(key, DEFAULT_SETTINGS[key] as never);
+  }
+  await applyWindowSize(DEFAULT_SETTINGS.window_width, DEFAULT_SETTINGS.window_height);
+  const win = getCurrentWindow();
+  await win.setAlwaysOnTop(DEFAULT_SETTINGS.always_on_top);
+  if (DEFAULT_SETTINGS.language !== "auto") {
+    await i18n.changeLanguage(DEFAULT_SETTINGS.language);
+  }
+};
+```
+
+リセットは **DB 書き込みと副作用反映を両方** やる。`setSetting` ループで全キーを更新し、ウィンドウ系（setSize / setAlwaysOnTop）と i18n 系（changeLanguage）は明示的に追加で叩く。`useSettingsApply` の起動時 1 回限りロジックには乗らないので、明示するしかない。
+
+> **注意**：ConfirmDialog の variant=danger を使い、ボタン文字は赤系のボーダー風で「破壊的」を視覚的に伝える。タスク・工数記録は **削除されない** 旨を確認メッセージで明記している（不安解消）。
+
+### Setting コンポーネントのキャスト
+
+```ts
+await setSetting(key, DEFAULT_SETTINGS[key] as never);
+```
+
+`setSetting<K extends SettingsKey>(key: K, value: Settings[K])` の型は `key` の値で `value` の型を絞り込むので、ループ内で `key` が `SettingsKey` のままだと TS が `value` の型を確定できない。`as never` で型システムを納得させる小技。実行時は `serialize(key, value)` 内でキーごとに正しくシリアライズされるので問題なし。
+
+## コミット（追加分）
+
+```
+feat(settings): tweak defaults, concurrency toggle UX, reset buttons
+```
+
 ## 次へ
 
 **M5.5**：`tasks.priority` 列追加（schema v3）+ TaskForm に優先度入力 + `priority` モード集計実装。M5 で予告した 4 つ目のモードをついに実装する。
