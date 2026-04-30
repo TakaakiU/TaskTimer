@@ -289,14 +289,76 @@ fn refresh_snapshot(conn: &Connection, task_id: &str, started_at: &str) -> Resul
 }
 ```
 
+### 教訓 / 続編：「continue 1 回で全部消える」
+
+Rust 側の `refresh_snapshot` 修正でループは止まったが、続けて検証すると今度は **「continue を 1 回押したら 3 件全てダイアログが消えた」**（残りエントリの確認が出ない）と報告された。
+
+トリガーは `useSnapshotPersistence` の **起動時即時 saveAll()**：
+
+```ts
+useEffect(() => {
+  if (runningEntries.length === 0) return;
+  const saveAll = () => {
+    runningEntries.forEach((entry) => snapshotCommands.save(entry.id));
+  };
+  saveAll();   // ← 起動直後にも実行される
+  const id = window.setInterval(saveAll, 30 * 1000);
+  return () => window.clearInterval(id);
+}, [ids]);
+```
+
+実機タイムライン：
+
+1. アプリ起動 → `useTimerLifecycle.hydrate()` で 3 件の running が復元される
+2. `runningEntries` が空 → 3 件 に変わったので `useSnapshotPersistence` の effect が走り **全 3 件で `save_snapshot` が即時呼ばれる** → A/B/C すべての `snapshot_at` が「今」に更新
+3. 同じく起動直後に走った `useRecoveryCheck.refresh()` は競合の合間で 3 件全 stale 判定に間に合った（タイミングの綾）→ ダイアログが正しく 3 件表示
+4. ユーザーが A で「継続」をクリック → Rust が refresh_snapshot(A) → フロントの `refresh()` で getRecoveries 再呼出
+5. ここで A も B も C も snapshot_at が「ほぼ今」になっている → **どれも stale 判定をパス** → pending = []
+6. ダイアログ消失、B/C の確認は出ずに終わる
+
+つまり前段の「refresh_snapshot 修正」は A 単体の整合性は直したが、`useSnapshotPersistence` が他のエントリも refresh していた事実が表面化しただけだった。
+
+### 根本対応：ローカルキュー化
+
+`refresh()` でバックエンドに毎回問い合わせる方式は **`useSnapshotPersistence` と本質的に競合する**ので諦める。`useRecoveryCheck` を **`useRecoveryQueue`** に書き換え、起動時に 1 度だけ stale 判定をしてキューを固定。resolve のたびにローカル state で `dequeue(entryId)` するだけにした：
+
+```ts
+export function useRecoveryQueue() {
+  const [queue, setQueue] = useState<Recovery[] | null>(null);
+  useEffect(() => {
+    void snapshotCommands.getRecoveries().then((all) => {
+      setQueue(all.filter((r) => ageSeconds(r) > STALE_THRESHOLD_SEC));
+    });
+  }, []);
+  const dequeue = (entryId: string) => {
+    setQueue((q) => q?.filter((r) => r.entry.id !== entryId) ?? []);
+  };
+  return { queue: queue ?? [], dequeue, isChecking: queue === null };
+}
+```
+
+```tsx
+const { queue, dequeue } = useRecoveryQueue();
+
+const handleResolve = async (entryId, action) => {
+  await snapshotCommands.resolve(entryId, action);
+  dequeue(entryId);             // ← refresh() を呼ばない
+  await hydrate();
+};
+```
+
+これでバックエンドの状態がどう変わっていてもダイアログは 3 件確実に順次処理される。Rust の `refresh_snapshot` 修正もそのまま残す（resolve 直後に再起動した場合の **クラッシュ耐性** に効くため）。
+
 ### 教訓
 
-「`get_recoveries` が同じ結果を返し続けても破綻しない設計」を意識する必要があった。本来は **フロント側もキューを保持して dequeue する** ほうが堅牢（バックエンドの整合性に依らずダイアログを進められる）。今回は最小修正で済ませたが、フロントのキュー化は `priority` モード追加時のリファクタとあわせて検討する。
+- **「裏で動く別のフック」**を見落とすと並行系のバグが芋づる式に出る。状態の真実を 1 箇所（バックエンド）に置くか、UI 側で固定キューを持つかをはっきり分ける
+- ダイアログの「処理待ちアイテム集合」のような **明確に有限なタスクキュー** は、再フェッチに依存させずローカル state にスナップショットしたほうが見通しがいい
 
 修正コミット：
 
 ```
 fix(snapshot): refresh snapshot timestamp on continue action
+fix(snapshot): switch recovery dialog to fixed local queue
 ```
 
 ## 次へ
