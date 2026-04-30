@@ -386,6 +386,6 @@ feat(settings): tweak defaults, concurrency toggle UX, reset buttons
 
 ## 次へ
 
-**M5.5**：`tasks.priority` 列追加（schema v3）+ TaskForm に優先度入力 + `priority` モード集計実装。M5 で予告した 4 つ目のモードをついに実装する。
-
 **M7**：テスト整備（cargo test の commands 全本、Vitest の hooks / stores / lib/formatters）+ Phase 2/3 用 IF 枠（CalendarAdapter / SidecarAdapter）+ Phase 1 完了タグ付け。
+
+> **`priority` 集計モードについて**：M5.5 として予定していたが、ユーザーと相談した結果「タスクに優先度を持たせると操作が複雑化しすぎる」という判断で **保留** に変更。仕様書 [docs/requirements/concurrent-timer.md §3.2](../requirements/concurrent-timer.md) に「将来の検討候補」として残してあり、並走利用が常態化して `equal_split` だけでは表現力が足りないと判明したタイミングで再評価する。

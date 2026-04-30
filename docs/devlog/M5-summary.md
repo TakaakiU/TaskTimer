@@ -1,6 +1,6 @@
 # M5: サマリー（3 集計モード + Recharts）
 
-> 期間別・タスク別の工数を `raw_sum` / `wall_clock_unique` / `equal_split` の **3 つの異なる解釈** で同時に計算して見せる。Sweep-line アルゴリズムで並走の重なりも等分も一発で出すのが今回の山。`priority` モードは M5.5（schema v2 + `tasks.priority` 追加）に分離。
+> 期間別・タスク別の工数を `raw_sum` / `wall_clock_unique` / `equal_split` の **3 つの異なる解釈** で同時に計算して見せる。Sweep-line アルゴリズムで並走の重なりも等分も一発で出すのが今回の山。`priority` モードは [仕様書 §3.2](../requirements/concurrent-timer.md) で「将来の検討候補」として保留中。
 
 ## 目的
 
@@ -215,8 +215,6 @@ feat(summary): aggregation summary with 3 modes + Recharts breakdown (M5)
 
 ## 次へ
 
-**M5.5**：`tasks.priority` 列追加（schema v2 マイグレーション）+ タスクフォームに優先度入力 + `priority` モード集計実装。
-
 **M6**：設定画面で `concurrency_mode` / `aggregation_mode` / `confirm_on_stop` / `always_on_top` / `language` / ウィンドウサイズ復元を全部纏めて実装。
 
-順番は M5.5 → M6 の予定だが、まず M5 の実機検証が無事通ってからの判断。
+> **`priority` モード（4 つ目）について**：本記事執筆時点では M5.5 として実装予定だったが、その後ユーザーと議論した結果、**「タスクに優先度を持たせるとアプリ全体が複雑化しすぎる」** という判断で **保留** に変更。仕様書 [docs/requirements/concurrent-timer.md §3.2](../requirements/concurrent-timer.md) に「将来の検討候補」として記載してある。本記事中の「M5.5 で priority 実装」相当の言及はその文脈で読んでください。
