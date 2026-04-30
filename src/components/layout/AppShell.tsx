@@ -6,6 +6,7 @@ import {
   useRecoveryQueue,
   useSnapshotPersistence,
 } from "../../hooks/useSnapshot";
+import { useSettingsApply } from "../../hooks/useSettingsApply";
 import { snapshotCommands } from "../../lib/tauriCommands";
 import { useTimerStore } from "../../stores/timerStore";
 import { useTasks } from "../../hooks/useTasks";
@@ -19,6 +20,7 @@ type Props = {
 
 export default function AppShell({ children }: Props) {
   const { t } = useTranslation(["common", "timer"]);
+  useSettingsApply();
   useTimerLifecycle();
   useSnapshotPersistence();
 

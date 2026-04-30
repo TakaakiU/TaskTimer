@@ -1,4 +1,41 @@
 {
   "title": "設定",
-  "placeholder": "常時前面・停止確認ダイアログ・スナップショット間隔などの設定。M6 で実装します。"
+  "loading": "設定を読み込み中…",
+  "section": {
+    "general": "一般",
+    "timer": "タイマー",
+    "summary": "サマリー",
+    "window": "ウィンドウ"
+  },
+  "language": {
+    "label": "表示言語",
+    "description": "「自動」は OS のロケール／ブラウザ設定に従う",
+    "auto": "自動",
+    "ja": "日本語",
+    "en": "English"
+  },
+  "confirm_on_stop": {
+    "label": "停止時に確認ダイアログを表示",
+    "description": "OFF にすると ■ ボタンで即停止（時間調整なし）"
+  },
+  "concurrency": {
+    "label": "並行計測モード",
+    "description": "concurrent: 複数タスク同時計測可 / single: 1 件のみ（切替時は確認）",
+    "concurrent": "並行（concurrent）",
+    "single": "単一（single）"
+  },
+  "snapshot_interval": {
+    "label": "スナップショット保存間隔",
+    "description": "クラッシュ復元用の最終生存記録を保存する間隔",
+    "unit": "秒"
+  },
+  "aggregation": {
+    "label": "集計モード（既定）",
+    "description": "サマリー画面の初期表示モード"
+  },
+  "always_on_top": {
+    "label": "常時前面表示",
+    "description": "他のウィンドウより手前に固定"
+  },
+  "window_size_hint": "現在のサイズ: {{width}} × {{height}}（リサイズで自動保存）"
 }

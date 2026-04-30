@@ -14,5 +14,8 @@
   },
   "recovery": {
     "invalid_action": "Invalid recovery action"
+  },
+  "settings": {
+    "unknown_key": "Unknown setting key"
   }
 }

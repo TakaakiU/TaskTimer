@@ -12,6 +12,7 @@ import {
   useUpdateEntry,
 } from "../hooks/useSummary";
 import { rangeFor, type RangePreset } from "../lib/dateRange";
+import { useSettingsStore } from "../stores/settingsStore";
 import { useTimerStore } from "../stores/timerStore";
 import type { AggregationMode } from "../types/summary";
 
@@ -22,7 +23,11 @@ function asMessage(e: unknown): string {
 export default function SummaryPage() {
   const { t } = useTranslation(["summary", "common", "errors"]);
   const [preset, setPreset] = useState<RangePreset>("today");
-  const [mode, setMode] = useState<AggregationMode>("raw_sum");
+  const mode = useSettingsStore((s) => s.settings.aggregation_mode);
+  const setSetting = useSettingsStore((s) => s.set);
+  const handleModeChange = (next: AggregationMode) => {
+    void setSetting("aggregation_mode", next);
+  };
 
   const range = useMemo(() => rangeFor(preset), [preset]);
 
@@ -73,7 +78,7 @@ export default function SummaryPage() {
             to: range.date_to,
           })}
         </p>
-        <ModeSelector value={mode} onChange={setMode} />
+        <ModeSelector value={mode} onChange={handleModeChange} />
       </header>
 
       {error && (

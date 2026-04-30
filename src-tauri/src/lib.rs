@@ -31,6 +31,8 @@ pub fn run() {
             commands::snapshot::get_recoveries,
             commands::snapshot::resolve_recovery,
             commands::summary::get_summary,
+            commands::settings::get_settings,
+            commands::settings::update_setting,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

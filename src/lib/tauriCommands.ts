@@ -55,3 +55,9 @@ export const summaryCommands = {
   get: (dateFrom: string, dateTo: string) =>
     invoke<Summary>("get_summary", { dateFrom, dateTo }),
 };
+
+export const settingsCommands = {
+  getAll: () => invoke<Record<string, string>>("get_settings"),
+  update: (key: string, value: string) =>
+    invoke<void>("update_setting", { key, value }),
+};

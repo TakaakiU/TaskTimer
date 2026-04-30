@@ -14,5 +14,8 @@
   },
   "recovery": {
     "invalid_action": "復元アクションが不正です"
+  },
+  "settings": {
+    "unknown_key": "未知の設定キーです"
   }
 }

@@ -13,6 +13,7 @@ import {
   useTasks,
   useUpdateTask,
 } from "../hooks/useTasks";
+import { useSettingsStore } from "../stores/settingsStore";
 import { useTimerStore } from "../stores/timerStore";
 import type { Task } from "../types/task";
 
@@ -24,6 +25,7 @@ type PendingStop = {
   entryId: string;
   fromTaskName: string;
   rawSeconds: number;
+  switchTo: { taskId: string; taskName: string } | null;
 };
 
 export default function TasksPage() {
@@ -80,30 +82,75 @@ export default function TasksPage() {
     }
   };
 
-  const handleTimerToggle = async (task: Task) => {
-    setTimerError(null);
-    const state = useTimerStore.getState();
-    const currentForTask = state.runningEntries.find(
-      (e) => e.task_id === task.id,
-    );
+  const taskNameOf = (taskId: string): string =>
+    tasks.find((task) => task.id === taskId)?.name ?? "—";
 
-    if (currentForTask) {
-      setPendingStop({
-        entryId: currentForTask.id,
-        fromTaskName: task.name,
-        rawSeconds: state.elapsedByEntry[currentForTask.id] ?? 0,
-      });
-      return;
-    }
-
+  const directStop = async (entryId: string, alsoStartTaskId?: string) => {
     setTimerPending(true);
     try {
-      await startTimer(task.id);
+      await stopTimer(entryId, 0);
+      if (alsoStartTaskId) {
+        await startTimer(alsoStartTaskId);
+      }
     } catch (e) {
       setTimerError(translateError(asMessage(e)));
     } finally {
       setTimerPending(false);
     }
+  };
+
+  const directStart = async (taskId: string) => {
+    setTimerPending(true);
+    try {
+      await startTimer(taskId);
+    } catch (e) {
+      setTimerError(translateError(asMessage(e)));
+    } finally {
+      setTimerPending(false);
+    }
+  };
+
+  const handleTimerToggle = async (task: Task) => {
+    setTimerError(null);
+    const timerState = useTimerStore.getState();
+    const settings = useSettingsStore.getState().settings;
+    const currentForTask = timerState.runningEntries.find(
+      (e) => e.task_id === task.id,
+    );
+
+    if (currentForTask) {
+      const rawSeconds =
+        timerState.elapsedByEntry[currentForTask.id] ?? 0;
+      if (settings.confirm_on_stop) {
+        setPendingStop({
+          entryId: currentForTask.id,
+          fromTaskName: task.name,
+          rawSeconds,
+          switchTo: null,
+        });
+      } else {
+        await directStop(currentForTask.id);
+      }
+      return;
+    }
+
+    if (settings.concurrency_mode === "single" && timerState.runningEntries.length > 0) {
+      const other = timerState.runningEntries[0];
+      const rawSeconds = timerState.elapsedByEntry[other.id] ?? 0;
+      if (settings.confirm_on_stop) {
+        setPendingStop({
+          entryId: other.id,
+          fromTaskName: taskNameOf(other.task_id),
+          rawSeconds,
+          switchTo: { taskId: task.id, taskName: task.name },
+        });
+      } else {
+        await directStop(other.id, task.id);
+      }
+      return;
+    }
+
+    await directStart(task.id);
   };
 
   const handleConfirmStop = async (adjustmentSeconds: number) => {
@@ -112,6 +159,9 @@ export default function TasksPage() {
     setTimerError(null);
     try {
       await stopTimer(pendingStop.entryId, adjustmentSeconds);
+      if (pendingStop.switchTo) {
+        await startTimer(pendingStop.switchTo.taskId);
+      }
       setPendingStop(null);
     } catch (e) {
       setTimerError(translateError(asMessage(e)));
@@ -209,6 +259,7 @@ export default function TasksPage() {
           rawSeconds={pendingStop.rawSeconds}
           pending={timerPending}
           errorMessage={timerError}
+          switchingToTaskName={pendingStop.switchTo?.taskName}
           onConfirm={handleConfirmStop}
           onCancel={handleCancelStop}
         />

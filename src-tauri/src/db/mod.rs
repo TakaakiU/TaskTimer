@@ -8,7 +8,12 @@ use thiserror::Error;
 pub struct AppDb(pub Mutex<Connection>);
 
 const SCHEMA_V1: &str = include_str!("schema.sql");
-const CURRENT_SCHEMA_VERSION: u32 = 1;
+const MIGRATION_V2: &str = "
+INSERT OR IGNORE INTO settings(key, value) VALUES
+    ('concurrency_mode', 'concurrent'),
+    ('aggregation_mode', 'raw_sum'),
+    ('language',         'auto');
+";
 
 #[derive(Debug, Error)]
 pub enum DbError {
@@ -38,15 +43,27 @@ pub fn init(app: &AppHandle) -> Result<Connection, DbError> {
 
 fn run_migrations(conn: &mut Connection) -> rusqlite::Result<()> {
     let current = current_schema_version(conn);
+
     if current < 1 {
         let tx = conn.transaction()?;
         tx.execute_batch(SCHEMA_V1)?;
         tx.execute(
-            "INSERT OR REPLACE INTO settings(key, value) VALUES('schema_version', ?1)",
-            [CURRENT_SCHEMA_VERSION.to_string()],
+            "INSERT OR REPLACE INTO settings(key, value) VALUES('schema_version', '1')",
+            [],
         )?;
         tx.commit()?;
     }
+
+    if current < 2 {
+        let tx = conn.transaction()?;
+        tx.execute_batch(MIGRATION_V2)?;
+        tx.execute(
+            "INSERT OR REPLACE INTO settings(key, value) VALUES('schema_version', '2')",
+            [],
+        )?;
+        tx.commit()?;
+    }
+
     Ok(())
 }
 

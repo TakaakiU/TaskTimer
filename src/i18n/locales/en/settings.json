@@ -1,4 +1,41 @@
 {
   "title": "Settings",
-  "placeholder": "Always-on-top, confirm dialog, snapshot interval, etc. To be implemented in M6."
+  "loading": "Loading settings…",
+  "section": {
+    "general": "General",
+    "timer": "Timer",
+    "summary": "Summary",
+    "window": "Window"
+  },
+  "language": {
+    "label": "Display language",
+    "description": "Auto follows the OS / browser locale",
+    "auto": "Auto",
+    "ja": "日本語",
+    "en": "English"
+  },
+  "confirm_on_stop": {
+    "label": "Confirm on stop",
+    "description": "When off, the ■ button stops immediately without adjustment"
+  },
+  "concurrency": {
+    "label": "Concurrency mode",
+    "description": "concurrent: multiple timers at once / single: one only (switch via dialog)",
+    "concurrent": "Concurrent",
+    "single": "Single"
+  },
+  "snapshot_interval": {
+    "label": "Snapshot interval",
+    "description": "How often to save the recovery checkpoint",
+    "unit": "sec"
+  },
+  "aggregation": {
+    "label": "Default aggregation mode",
+    "description": "Initial mode shown on the Summary page"
+  },
+  "always_on_top": {
+    "label": "Always on top",
+    "description": "Keep window above other applications"
+  },
+  "window_size_hint": "Current size: {{width}} × {{height}} (auto-saved on resize)"
 }

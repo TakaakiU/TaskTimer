@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { snapshotCommands } from "../lib/tauriCommands";
+import { useSettingsStore } from "../stores/settingsStore";
 import { useTimerStore } from "../stores/timerStore";
 import type { Recovery } from "../types/snapshot";
 
-const SNAPSHOT_INTERVAL_SEC = 30;
-const STALE_THRESHOLD_SEC = SNAPSHOT_INTERVAL_SEC * 2;
+const FALLBACK_SNAPSHOT_INTERVAL_SEC = 30;
+const STALE_THRESHOLD_SEC = 60;
 
 /**
  * While timers are running, save a periodic snapshot per entry so that an
@@ -12,7 +13,10 @@ const STALE_THRESHOLD_SEC = SNAPSHOT_INTERVAL_SEC * 2;
  */
 export function useSnapshotPersistence() {
   const runningEntries = useTimerStore((s) => s.runningEntries);
+  const intervalSec = useSettingsStore((s) => s.settings.snapshot_interval_sec);
   const ids = runningEntries.map((e) => e.id).join(",");
+  const safeInterval =
+    intervalSec > 0 ? intervalSec : FALLBACK_SNAPSHOT_INTERVAL_SEC;
 
   useEffect(() => {
     if (runningEntries.length === 0) return;
@@ -24,10 +28,10 @@ export function useSnapshotPersistence() {
       });
     };
     saveAll();
-    const id = window.setInterval(saveAll, SNAPSHOT_INTERVAL_SEC * 1000);
+    const id = window.setInterval(saveAll, safeInterval * 1000);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ids]);
+  }, [ids, safeInterval]);
 }
 
 export function ageSeconds(recovery: Recovery): number {
