@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { Recovery, RecoveryAction } from "../types/snapshot";
+import type { Summary } from "../types/summary";
 import type { Task, TaskInput, TaskStatus, TaskUpdate } from "../types/task";
 import type { TimeEntry } from "../types/timeEntry";
 
@@ -48,4 +49,9 @@ export const snapshotCommands = {
   getRecoveries: () => invoke<Recovery[]>("get_recoveries"),
   resolve: (entryId: string, action: RecoveryAction) =>
     invoke<TimeEntry | null>("resolve_recovery", { entryId, action }),
+};
+
+export const summaryCommands = {
+  get: (dateFrom: string, dateTo: string) =>
+    invoke<Summary>("get_summary", { dateFrom, dateTo }),
 };

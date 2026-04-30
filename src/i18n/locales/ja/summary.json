@@ -1,4 +1,44 @@
 {
   "title": "サマリー",
-  "placeholder": "期間別・タスク別の集計とグラフが表示されます。M5 で実装します。"
+  "range_label": "{{from}} 〜 {{to}}",
+  "period": {
+    "today": "今日",
+    "week": "今週",
+    "month": "今月"
+  },
+  "mode": {
+    "label": "集計モード",
+    "raw_sum": {
+      "label": "合計",
+      "short": "合計",
+      "description": "全エントリの単純総和。並走時は壁時計を超えうる"
+    },
+    "wall_clock_unique": {
+      "label": "実働",
+      "short": "実働",
+      "description": "区間和集合の長さ。並走時の重複は1回だけ計上"
+    },
+    "equal_split": {
+      "label": "按分",
+      "short": "按分",
+      "description": "並走 N 件のとき各タスクに 1/N ずつ配分"
+    }
+  },
+  "overlap_hint": "うち並走による重複: {{value}}",
+  "by_task": {
+    "title": "タスク別"
+  },
+  "by_date": {
+    "title": "日別"
+  },
+  "entry": {
+    "running": "計測中",
+    "duration_label": "工数",
+    "note_placeholder": "メモ（任意）"
+  },
+  "empty": {
+    "period": "この期間には記録がありません",
+    "task": "対象期間にタスクの記録がありません",
+    "day": "対象期間に日別の記録がありません"
+  }
 }

@@ -1,4 +1,44 @@
 {
   "title": "Summary",
-  "placeholder": "Aggregated time totals and charts will appear here. To be implemented in M5."
+  "range_label": "{{from}} – {{to}}",
+  "period": {
+    "today": "Today",
+    "week": "Week",
+    "month": "Month"
+  },
+  "mode": {
+    "label": "Mode",
+    "raw_sum": {
+      "label": "Total",
+      "short": "Total",
+      "description": "Plain sum across all entries; can exceed wall clock when concurrent"
+    },
+    "wall_clock_unique": {
+      "label": "Wall",
+      "short": "Wall",
+      "description": "Union of intervals; overlap counted once"
+    },
+    "equal_split": {
+      "label": "Split",
+      "short": "Split",
+      "description": "Each of N concurrent tasks gets 1/N of the overlap"
+    }
+  },
+  "overlap_hint": "Concurrent overlap: {{value}}",
+  "by_task": {
+    "title": "By task"
+  },
+  "by_date": {
+    "title": "By date"
+  },
+  "entry": {
+    "running": "Running",
+    "duration_label": "Duration",
+    "note_placeholder": "Notes (optional)"
+  },
+  "empty": {
+    "period": "No entries in this period",
+    "task": "No task records in this period",
+    "day": "No daily records in this period"
+  }
 }
