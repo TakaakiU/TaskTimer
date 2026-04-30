@@ -5,7 +5,8 @@
     "general": "一般",
     "timer": "タイマー",
     "summary": "サマリー",
-    "window": "ウィンドウ"
+    "window": "ウィンドウ",
+    "reset": "リセット"
   },
   "language": {
     "label": "表示言語",
@@ -16,13 +17,11 @@
   },
   "confirm_on_stop": {
     "label": "停止時に確認ダイアログを表示",
-    "description": "OFF にすると ■ ボタンで即停止（時間調整なし）"
+    "description": "オンにすると ■ ボタン押下で AdjustDialog が開き、停止前に時間を調整できます"
   },
   "concurrency": {
     "label": "並行計測モード",
-    "description": "concurrent: 複数タスク同時計測可 / single: 1 件のみ（切替時は確認）",
-    "concurrent": "並行（concurrent）",
-    "single": "単一（single）"
+    "description": "オンで複数のタスクを同時に計測できます。オフのときは別タスクの ▶ で切替の確認が出ます"
   },
   "snapshot_interval": {
     "label": "スナップショット保存間隔",
@@ -37,5 +36,11 @@
     "label": "常時前面表示",
     "description": "他のウィンドウより手前に固定"
   },
-  "window_size_hint": "現在のサイズ: {{width}} × {{height}}（リサイズで自動保存）"
+  "window_size_hint": "現在のサイズ: {{width}} × {{height}}（リサイズで自動保存）",
+  "reset": {
+    "window": "ウィンドウサイズを規定値に戻す",
+    "all": "すべての設定を規定値に戻す",
+    "confirm_title": "すべての設定を規定値に戻しますか？",
+    "confirm_message": "言語・常時前面・並行モード・ウィンドウサイズなど、すべての設定が初期値に戻ります。\nタスクや工数の記録は削除されません。"
+  }
 }

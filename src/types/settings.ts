@@ -16,11 +16,11 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   always_on_top: false,
-  confirm_on_stop: true,
+  confirm_on_stop: false,
   snapshot_interval_sec: 30,
   window_width: 380,
   window_height: 600,
-  concurrency_mode: "concurrent",
+  concurrency_mode: "single",
   aggregation_mode: "raw_sum",
   language: "auto",
 };

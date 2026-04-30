@@ -5,7 +5,8 @@
     "general": "General",
     "timer": "Timer",
     "summary": "Summary",
-    "window": "Window"
+    "window": "Window",
+    "reset": "Reset"
   },
   "language": {
     "label": "Display language",
@@ -16,13 +17,11 @@
   },
   "confirm_on_stop": {
     "label": "Confirm on stop",
-    "description": "When off, the ■ button stops immediately without adjustment"
+    "description": "Turn on to open an adjust dialog when you press ■, so you can fine-tune the duration before saving"
   },
   "concurrency": {
-    "label": "Concurrency mode",
-    "description": "concurrent: multiple timers at once / single: one only (switch via dialog)",
-    "concurrent": "Concurrent",
-    "single": "Single"
+    "label": "Concurrent timer mode",
+    "description": "Turn on to track multiple tasks at the same time. When off, pressing ▶ on another task asks to switch."
   },
   "snapshot_interval": {
     "label": "Snapshot interval",
@@ -37,5 +36,11 @@
     "label": "Always on top",
     "description": "Keep window above other applications"
   },
-  "window_size_hint": "Current size: {{width}} × {{height}} (auto-saved on resize)"
+  "window_size_hint": "Current size: {{width}} × {{height}} (auto-saved on resize)",
+  "reset": {
+    "window": "Reset window size to default",
+    "all": "Reset all settings to defaults",
+    "confirm_title": "Reset all settings?",
+    "confirm_message": "Language, always-on-top, concurrency, window size and other preferences return to defaults.\nYour tasks and time entries are kept."
+  }
 }

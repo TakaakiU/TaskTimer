@@ -10,7 +10,7 @@ pub struct AppDb(pub Mutex<Connection>);
 const SCHEMA_V1: &str = include_str!("schema.sql");
 const MIGRATION_V2: &str = "
 INSERT OR IGNORE INTO settings(key, value) VALUES
-    ('concurrency_mode', 'concurrent'),
+    ('concurrency_mode', 'single'),
     ('aggregation_mode', 'raw_sum'),
     ('language',         'auto');
 ";

@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS settings (
 
 INSERT OR IGNORE INTO settings(key, value) VALUES
     ('always_on_top',         'false'),
-    ('confirm_on_stop',       'true'),
+    ('confirm_on_stop',       'false'),
     ('snapshot_interval_sec', '30'),
     ('window_width',          '380'),
     ('window_height',         '600');

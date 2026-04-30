@@ -1,9 +1,18 @@
-import { ReactNode } from "react";
+import {
+  LogicalSize,
+  getCurrentWindow,
+} from "@tauri-apps/api/window";
+import { ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import i18n from "../../i18n";
 import { useSettingsStore } from "../../stores/settingsStore";
-import type { ConcurrencyMode, LanguageSetting } from "../../types/settings";
+import {
+  DEFAULT_SETTINGS,
+  type LanguageSetting,
+  type SettingsKey,
+} from "../../types/settings";
 import type { AggregationMode } from "../../types/summary";
+import ConfirmDialog from "../common/ConfirmDialog";
 import SettingNumberInput from "./SettingNumberInput";
 import SettingSelect from "./SettingSelect";
 import SettingToggle from "./SettingToggle";
@@ -24,6 +33,8 @@ export default function SettingsView() {
   const settings = useSettingsStore((s) => s.settings);
   const isLoaded = useSettingsStore((s) => s.isLoaded);
   const setSetting = useSettingsStore((s) => s.set);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [resetting, setResetting] = useState(false);
 
   if (!isLoaded) {
     return (
@@ -39,11 +50,6 @@ export default function SettingsView() {
     { value: "en", label: t("settings:language.en") },
   ];
 
-  const concurrencyOptions: { value: ConcurrencyMode; label: string }[] = [
-    { value: "concurrent", label: t("settings:concurrency.concurrent") },
-    { value: "single", label: t("settings:concurrency.single") },
-  ];
-
   const aggregationOptions: { value: AggregationMode; label: string }[] = [
     { value: "raw_sum", label: t("summary:mode.raw_sum.label") },
     {
@@ -57,6 +63,54 @@ export default function SettingsView() {
     void setSetting("language", next);
     if (next !== "auto") {
       void i18n.changeLanguage(next);
+    }
+  };
+
+  const applyWindowSize = async (width: number, height: number) => {
+    try {
+      const win = getCurrentWindow();
+      await win.setSize(new LogicalSize(width, height));
+    } catch (err) {
+      console.error("setSize failed", err);
+    }
+  };
+
+  const handleResetWindow = async () => {
+    setResetting(true);
+    try {
+      await setSetting("window_width", DEFAULT_SETTINGS.window_width);
+      await setSetting("window_height", DEFAULT_SETTINGS.window_height);
+      await applyWindowSize(
+        DEFAULT_SETTINGS.window_width,
+        DEFAULT_SETTINGS.window_height,
+      );
+    } finally {
+      setResetting(false);
+    }
+  };
+
+  const handleResetAll = async () => {
+    setResetting(true);
+    try {
+      for (const key of Object.keys(DEFAULT_SETTINGS) as SettingsKey[]) {
+        await setSetting(key, DEFAULT_SETTINGS[key] as never);
+      }
+      await applyWindowSize(
+        DEFAULT_SETTINGS.window_width,
+        DEFAULT_SETTINGS.window_height,
+      );
+      try {
+        const win = getCurrentWindow();
+        await win.setAlwaysOnTop(DEFAULT_SETTINGS.always_on_top);
+      } catch (err) {
+        console.error("setAlwaysOnTop failed", err);
+      }
+      if (DEFAULT_SETTINGS.language !== "auto") {
+        await i18n.changeLanguage(DEFAULT_SETTINGS.language);
+      }
+    } finally {
+      setResetting(false);
+      setShowResetConfirm(false);
     }
   };
 
@@ -79,12 +133,13 @@ export default function SettingsView() {
           value={settings.confirm_on_stop}
           onChange={(next) => setSetting("confirm_on_stop", next)}
         />
-        <SettingSelect
+        <SettingToggle
           label={t("settings:concurrency.label")}
           description={t("settings:concurrency.description")}
-          value={settings.concurrency_mode}
-          options={concurrencyOptions}
-          onChange={(next) => setSetting("concurrency_mode", next)}
+          value={settings.concurrency_mode === "concurrent"}
+          onChange={(next) =>
+            setSetting("concurrency_mode", next ? "concurrent" : "single")
+          }
         />
         <SettingNumberInput
           label={t("settings:snapshot_interval.label")}
@@ -122,6 +177,36 @@ export default function SettingsView() {
           })}
         </p>
       </SectionBlock>
+
+      <SectionBlock title={t("settings:section.reset")}>
+        <button
+          type="button"
+          onClick={handleResetWindow}
+          disabled={resetting}
+          className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+        >
+          {t("settings:reset.window")}
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowResetConfirm(true)}
+          disabled={resetting}
+          className="rounded-md border border-red-200 bg-white px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 disabled:opacity-50"
+        >
+          {t("settings:reset.all")}
+        </button>
+      </SectionBlock>
+
+      {showResetConfirm && (
+        <ConfirmDialog
+          title={t("settings:reset.confirm_title")}
+          message={t("settings:reset.confirm_message")}
+          confirmLabel={t("settings:reset.all")}
+          variant="danger"
+          onConfirm={() => void handleResetAll()}
+          onCancel={() => setShowResetConfirm(false)}
+        />
+      )}
     </div>
   );
 }
