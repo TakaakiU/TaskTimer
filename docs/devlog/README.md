@@ -23,7 +23,7 @@ Phase 1 は更に 7 マイルストーンに分割：
 | M4 | スナップショットとクラッシュ復元 | [M4-snapshot-restore.md](./M4-snapshot-restore.md) |
 | M5 | サマリー（3 集計モード + Recharts） | [M5-summary.md](./M5-summary.md) |
 | M5.5 | `priority` 集計モード + `tasks.priority` 列追加 | 予定 |
-| M6 | 設定 & ウィンドウ復元 | 予定 |
+| M6 | 設定 & ウィンドウ復元 | [M6-settings.md](./M6-settings.md) |
 | M7 | テスト + Phase 2/3 IF 枠 | 予定 |
 
 ## 技術スタック
