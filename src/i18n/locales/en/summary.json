@@ -1,32 +1,43 @@
 {
   "title": "Summary",
-  "range_label": "{{from}} – {{to}}",
   "period": {
-    "today": "Today",
-    "week": "Week",
-    "month": "Month"
+    "today_button": "Today",
+    "prev": "Previous",
+    "next": "Next",
+    "granularity": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month"
+    },
+    "current_indicator": {
+      "day": "today",
+      "week": "this week",
+      "month": "this month"
+    }
   },
   "mode": {
     "label": "Mode",
     "raw_sum": {
       "label": "Total",
       "short": "Total",
-      "description": "Plain sum across all entries; can exceed wall clock when concurrent"
+      "description": "Adds each task's time independently. When tasks run in parallel the overlap is counted multiple times, so the total can exceed the actual elapsed time. Useful for per-task effort or billable hours."
     },
     "wall_clock_unique": {
       "label": "Wall",
       "short": "Wall",
-      "description": "Union of intervals; overlap counted once"
+      "description": "The actual time you had timers running. Overlapping segments are counted only once, so the total never exceeds wall-clock time. Useful for \"how much did I work today\"."
     },
     "equal_split": {
       "label": "Split",
       "short": "Split",
-      "description": "Each of N concurrent tasks gets 1/N of the overlap"
+      "description": "Splits time spent on parallel tasks evenly across them. E.g. A and B running together for 10 min → A=5 min, B=5 min. Useful when you want concurrent time fairly attributed across tasks."
     }
   },
   "overlap_hint": "Concurrent overlap: {{value}}",
   "by_task": {
-    "title": "By task"
+    "title": "By task",
+    "copy_hint": "Click to copy duration",
+    "copied": "Copied"
   },
   "by_date": {
     "title": "By date"

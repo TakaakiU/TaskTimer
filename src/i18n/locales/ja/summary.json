@@ -1,32 +1,43 @@
 {
   "title": "サマリー",
-  "range_label": "{{from}} 〜 {{to}}",
   "period": {
-    "today": "今日",
-    "week": "今週",
-    "month": "今月"
+    "today_button": "今日",
+    "prev": "前へ",
+    "next": "次へ",
+    "granularity": {
+      "day": "日",
+      "week": "週",
+      "month": "月"
+    },
+    "current_indicator": {
+      "day": "今日",
+      "week": "今週",
+      "month": "今月"
+    }
   },
   "mode": {
     "label": "集計モード",
     "raw_sum": {
       "label": "合計",
       "short": "合計",
-      "description": "全エントリの単純総和。並走時は壁時計を超えうる"
+      "description": "タスクごとの作業時間を素直に積み上げます。並行計測中は重複してカウントされるので、実際の経過時間より長くなることがあります。タスク別の貢献量や請求対象の時間を見るのに向いています。"
     },
     "wall_clock_unique": {
       "label": "実働",
       "short": "実働",
-      "description": "区間和集合の長さ。並走時の重複は1回だけ計上"
+      "description": "実際にタイマーを動かしていた時間（あなたの拘束時間）です。複数のタスクが重なっていても 1 回しか数えないので、合計が壁時計を超えることはありません。「自分は今日どれくらい働いたか」を見るのに向いています。"
     },
     "equal_split": {
       "label": "等分",
       "short": "等分",
-      "description": "並走 N 件のとき各タスクに 1/N ずつ等分"
+      "description": "複数タスクが同時に走っている時間帯を、それぞれのタスクに均等に分配します。例えば A と B が 10 分並行 → A=5 分、B=5 分。並行作業を公平にタスクへ按分したい時に向いています。"
     }
   },
   "overlap_hint": "うち並走による重複: {{value}}",
   "by_task": {
-    "title": "タスク別"
+    "title": "タスク別",
+    "copy_hint": "クリックで時間をコピー",
+    "copied": "コピーしました"
   },
   "by_date": {
     "title": "日別"

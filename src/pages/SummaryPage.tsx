@@ -11,7 +11,11 @@ import {
   useSummary,
   useUpdateEntry,
 } from "../hooks/useSummary";
-import { rangeFor, type RangePreset } from "../lib/dateRange";
+import {
+  rangeFor,
+  todaySelection,
+  type PeriodSelection,
+} from "../lib/dateRange";
 import { useSettingsStore } from "../stores/settingsStore";
 import { useTimerStore } from "../stores/timerStore";
 import type { AggregationMode } from "../types/summary";
@@ -22,14 +26,16 @@ function asMessage(e: unknown): string {
 
 export default function SummaryPage() {
   const { t } = useTranslation(["summary", "common", "errors"]);
-  const [preset, setPreset] = useState<RangePreset>("today");
+  const [period, setPeriod] = useState<PeriodSelection>(() =>
+    todaySelection("day"),
+  );
   const mode = useSettingsStore((s) => s.settings.aggregation_mode);
   const setSetting = useSettingsStore((s) => s.set);
   const handleModeChange = (next: AggregationMode) => {
     void setSetting("aggregation_mode", next);
   };
 
-  const range = useMemo(() => rangeFor(preset), [preset]);
+  const range = useMemo(() => rangeFor(period), [period]);
 
   const { data: summary, isLoading, error } = useSummary(range);
   const { data: activeTasks = [] } = useTasks("active");
@@ -68,16 +74,8 @@ export default function SummaryPage() {
   return (
     <section className="flex flex-col gap-3">
       <header className="flex flex-col gap-2">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold">{t("summary:title")}</h2>
-          <PeriodSelector value={preset} onChange={setPreset} />
-        </div>
-        <p className="text-[10px] text-slate-500">
-          {t("summary:range_label", {
-            from: range.date_from,
-            to: range.date_to,
-          })}
-        </p>
+        <h2 className="text-base font-semibold">{t("summary:title")}</h2>
+        <PeriodSelector value={period} onChange={setPeriod} />
         <ModeSelector value={mode} onChange={handleModeChange} />
       </header>
 
