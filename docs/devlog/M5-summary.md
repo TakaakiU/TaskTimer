@@ -213,8 +213,79 @@ npx vite build          # 726 KB / gzip 216 KB
 feat(summary): aggregation summary with 3 modes + Recharts breakdown (M5)
 ```
 
+## ポストフィット：M6 後の UX 改善
+
+M5 + M6 を一通り実機で触ってもらった後、以下 3 件の改善を入れた（コミット `feat(summary): user-friendly mode hints, click-to-copy, period navigator`）。
+
+### 1. 集計モードのツールチップ刷新
+
+旧文言は「全エントリの単純総和。並走時は壁時計を超えうる」のように **開発者ノート** っぽかった。**「何が起きるか」を主役にし、ユースケース例も添えた** 文に書き直し：
+
+| モード | 改訂後（ja 抜粋） |
+|---|---|
+| 合計 | タスクごとの作業時間を素直に積み上げます。並行計測中は重複してカウントされるので、実際の経過時間より長くなることがあります。タスク別の貢献量や請求対象の時間を見るのに向いています。 |
+| 実働 | 実際にタイマーを動かしていた時間（あなたの拘束時間）です。複数のタスクが重なっていても 1 回しか数えないので、合計が壁時計を超えることはありません。「自分は今日どれくらい働いたか」を見るのに向いています。 |
+| 等分 | 複数タスクが同時に走っている時間帯を、それぞれのタスクに均等に分配します。例えば A と B が 10 分並行 → A=5 分、B=5 分。並行作業を公平にタスクへ按分したい時に向いています。 |
+
+「**用途を 1 文添える**」のがポイント。技術的に正しいだけの説明だと、目的に対して正しい選択肢を選べない。
+
+### 2. タスク別表でクリック → 時間をクリップボードにコピー
+
+`TaskBreakdown` の `<li>` を `<button>` に変えて、`onClick` で `navigator.clipboard.writeText(formatDuration(task.value))` を実行：
+
+```tsx
+const copy = async (taskId: string, value: number) => {
+  await navigator.clipboard.writeText(formatDuration(value));
+  setCopiedId(taskId);
+  window.setTimeout(() => setCopiedId(null), 1500);
+};
+```
+
+ホバー時は薄い `Copy` アイコン、クリック直後は `Check` アイコン + 「コピーしました / Copied」バッジが 1.5 秒だけ出てフェード。スプレッドシートや Slack に貼るとき `01:23:45` がそのまま落ちてくるのが便利。
+
+### 3. 期間セレクタの再設計
+
+旧 `[今日][今週][今月]` の 3 ボタンプリセットでは **過去の任意の日**を見れなかった。要望：「特定の月／週／日を選んで見たい、`今日` ボタンは別枠で左に置きたい」。
+
+新 `PeriodSelection` 型：
+
+```ts
+type PeriodSelection = {
+  granularity: "day" | "week" | "month";
+  anchor: string;   // YYYY-MM-DD
+};
+```
+
+UI 構成：
+
+```
+┌────────────────────────────────────┐
+│ [Today]            [日|週|月]      │
+│ [<] 2026-04-30 [>]                 │
+│ 4月30日 (今日)                     │
+└────────────────────────────────────┘
+```
+
+- 上段左に「Today」ボタン（既に当該期間にいる時は disabled）、上段右に粒度トグル
+- 下段は `< / 日付ピッカー / >`。ピッカーは native `<input type="date">` で **任意の日に直接ジャンプ**、左右矢印は粒度に応じて 1 日 / 7 日 / 1 月のステップ
+- ヒント行で `formatPeriodLabel` がロケール対応の表記（日本語：4月30日 / 英語：Apr 30）と「今日／今週／今月」サフィックスを表示
+
+`shiftAnchor` の実装：
+
+```ts
+export function shiftAnchor(selection, direction) {
+  const anchor = parseLocalDate(selection.anchor);
+  if (selection.granularity === "day") anchor.setDate(anchor.getDate() + direction);
+  else if (selection.granularity === "week") anchor.setDate(anchor.getDate() + direction * 7);
+  else anchor.setMonth(anchor.getMonth() + direction);
+  return { ...selection, anchor: formatLocalDate(anchor) };
+}
+```
+
+「`anchor` は粒度を表すラベルではなく **その期間に含まれる任意の 1 日**」という設計を貫くと、week ↔ month の切替が自然になる（同じアンカーのまま `granularity` だけ変えれば「その日を含む週／月」になる）。
+
 ## 次へ
 
-**M6**：設定画面で `concurrency_mode` / `aggregation_mode` / `confirm_on_stop` / `always_on_top` / `language` / ウィンドウサイズ復元を全部纏めて実装。
+**M7**：テスト整備（cargo test の commands 全本、Vitest の hooks / stores / lib/formatters）+ Phase 2/3 用 IF 枠（CalendarAdapter / SidecarAdapter）+ Phase 1 完了タグ付け。
 
 > **`priority` モード（4 つ目）について**：本記事執筆時点では M5.5 として実装予定だったが、その後ユーザーと議論した結果、**「タスクに優先度を持たせるとアプリ全体が複雑化しすぎる」** という判断で **保留** に変更。仕様書 [docs/requirements/concurrent-timer.md §3.2](../requirements/concurrent-timer.md) に「将来の検討候補」として記載してある。本記事中の「M5.5 で priority 実装」相当の言及はその文脈で読んでください。
