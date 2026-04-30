@@ -1,6 +1,6 @@
 # M5: サマリー（3 集計モード + Recharts）
 
-> 期間別・タスク別の工数を `raw_sum` / `wall_clock_unique` / `equal_split` の **3 つの異なる解釈** で同時に計算して見せる。Sweep-line アルゴリズムで並走の重なりも按分も一発で出すのが今回の山。`priority` モードは M5.5（schema v2 + `tasks.priority` 追加）に分離。
+> 期間別・タスク別の工数を `raw_sum` / `wall_clock_unique` / `equal_split` の **3 つの異なる解釈** で同時に計算して見せる。Sweep-line アルゴリズムで並走の重なりも等分も一発で出すのが今回の山。`priority` モードは M5.5（schema v2 + `tasks.priority` 追加）に分離。
 
 ## 目的
 
@@ -126,7 +126,7 @@ commands/summary.rs
 SummaryPage
 ├── PeriodSelector (今日 / 今週 / 今月)
 ├── range_label "2026-04-25 〜 2026-04-30"
-├── ModeSelector (合計 / 実働 / 按分)
+├── ModeSelector (合計 / 実働 / 等分)
 ├── TotalsCard
 │   ├── 大文字の primary 値（選択モード）
 │   ├── 3-stat strip（全モードの値を併記）
@@ -202,7 +202,7 @@ npx vite build          # 726 KB / gzip 216 KB
 4. サマリーへ移動 → 期間「今日」
 5. 「合計」モード：A=10:00, B=10:00, total=20:00 と表示
 6. 「実働」モードに切替：A=10:00, B=10:00, total=15:00（並走 5 分は 1 回だけ）
-7. 「按分」モードに切替：A=07:30, B=07:30, total=15:00（並走 5 分が 2.5 分ずつ）
+7. 「等分」モードに切替：A=07:30, B=07:30, total=15:00（並走 5 分が 2.5 分ずつ）
 8. TotalsCard 下部の 3-stat strip に上記 3 値が常時併記される
 9. TaskBreakdown のバーグラフが top 10 で表示される
 10. DailyBreakdown を開いて任意のエントリをクリック → DurationInput で 5m → 保存 → サマリー再計算

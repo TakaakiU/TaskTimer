@@ -19,9 +19,9 @@
       "description": "区間和集合の長さ。並走時の重複は1回だけ計上"
     },
     "equal_split": {
-      "label": "按分",
-      "short": "按分",
-      "description": "並走 N 件のとき各タスクに 1/N ずつ配分"
+      "label": "等分",
+      "short": "等分",
+      "description": "並走 N 件のとき各タスクに 1/N ずつ等分"
     }
   },
   "overlap_hint": "うち並走による重複: {{value}}",
