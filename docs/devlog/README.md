@@ -6,7 +6,7 @@
 
 | フェーズ | 内容 | 状態 |
 |---|---|---|
-| Phase 1 | 基本機能（タスク管理・工数計測・復元・サマリー） | 進行中 |
+| Phase 1 | 基本機能（タスク管理・工数計測・復元・サマリー） | **完了**（v0.1.0） |
 | Phase 2 | カレンダー連携（Microsoft 365 / Google Calendar） | 未着手 |
 | Phase 3 | AI 自動計測（スクリーンキャプチャ + LLM 解析） | 未着手 |
 
@@ -23,6 +23,7 @@ Phase 1 は更に 7 マイルストーンに分割：
 | M4 | スナップショットとクラッシュ復元 | [M4-snapshot-restore.md](./M4-snapshot-restore.md) |
 | M5 | サマリー（3 集計モード + Recharts） | [M5-summary.md](./M5-summary.md) |
 | M6 | 設定 & ウィンドウ復元 | [M6-settings.md](./M6-settings.md) |
+| M7 | Phase 1 仕上げ（既知バグ修正・Phase 2/3 IF 枠・ビルド最適化・README） | [M7-finalize.md](./M7-finalize.md) |
 | M7 | テスト + Phase 2/3 IF 枠 | 予定 |
 
 ## 技術スタック
