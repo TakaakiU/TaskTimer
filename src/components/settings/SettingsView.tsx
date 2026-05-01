@@ -4,7 +4,6 @@ import {
 } from "@tauri-apps/api/window";
 import { ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import i18n from "../../i18n";
 import { useSettingsStore } from "../../stores/settingsStore";
 import {
   DEFAULT_SETTINGS,
@@ -61,9 +60,8 @@ export default function SettingsView() {
 
   const handleLanguageChange = (next: LanguageSetting) => {
     void setSetting("language", next);
-    if (next !== "auto") {
-      void i18n.changeLanguage(next);
-    }
+    // useSettingsApply reactively calls i18n.changeLanguage when the
+    // store value changes, so no explicit i18n call here.
   };
 
   const applyWindowSize = async (width: number, height: number) => {
@@ -95,19 +93,13 @@ export default function SettingsView() {
       for (const key of Object.keys(DEFAULT_SETTINGS) as SettingsKey[]) {
         await setSetting(key, DEFAULT_SETTINGS[key] as never);
       }
+      // Window size is initial-only in useSettingsApply, so apply it
+      // explicitly here. always_on_top and language are reactive in the
+      // hook and update automatically once the store values flip above.
       await applyWindowSize(
         DEFAULT_SETTINGS.window_width,
         DEFAULT_SETTINGS.window_height,
       );
-      try {
-        const win = getCurrentWindow();
-        await win.setAlwaysOnTop(DEFAULT_SETTINGS.always_on_top);
-      } catch (err) {
-        console.error("setAlwaysOnTop failed", err);
-      }
-      if (DEFAULT_SETTINGS.language !== "auto") {
-        await i18n.changeLanguage(DEFAULT_SETTINGS.language);
-      }
     } finally {
       setResetting(false);
       setShowResetConfirm(false);

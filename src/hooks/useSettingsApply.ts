@@ -7,51 +7,67 @@ import i18n from "../i18n";
 import { useSettingsStore } from "../stores/settingsStore";
 
 /**
- * Mount once at the app shell. On first load, fetches settings from the DB
- * and applies side effects:
- *   - sets the window size
- *   - sets always_on_top
- *   - switches i18n language if not 'auto'
- *   - listens for window resize and persists the size (debounced)
+ * Mount once at the app shell. Loads settings on mount and reactively
+ * applies side effects:
+ *   - initial: window size (only on first load)
+ *   - reactive: always_on_top -> setAlwaysOnTop on every change
+ *   - reactive: language -> i18n.changeLanguage on every change (skipped for 'auto')
+ *   - debounced resize listener that persists window_width / window_height
  */
 export function useSettingsApply() {
   const isLoaded = useSettingsStore((s) => s.isLoaded);
-  const settings = useSettingsStore((s) => s.settings);
   const load = useSettingsStore((s) => s.load);
   const setSetting = useSettingsStore((s) => s.set);
-  const initialAppliedRef = useRef(false);
+  const alwaysOnTop = useSettingsStore((s) => s.settings.always_on_top);
+  const language = useSettingsStore((s) => s.settings.language);
+  const windowWidth = useSettingsStore((s) => s.settings.window_width);
+  const windowHeight = useSettingsStore((s) => s.settings.window_height);
+  const initialSizeAppliedRef = useRef(false);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  // Apply on first load
+  // Initial-only: apply persisted window size on first load. Reapplying on
+  // every change would fight the user's ongoing resize gestures.
   useEffect(() => {
-    if (!isLoaded || initialAppliedRef.current) return;
-    initialAppliedRef.current = true;
+    if (!isLoaded || initialSizeAppliedRef.current) return;
+    initialSizeAppliedRef.current = true;
     void (async () => {
       try {
         const win = getCurrentWindow();
-        await win.setSize(
-          new LogicalSize(settings.window_width, settings.window_height),
-        );
-        await win.setAlwaysOnTop(settings.always_on_top);
+        await win.setSize(new LogicalSize(windowWidth, windowHeight));
       } catch (err) {
-        console.error("window settings apply failed", err);
-      }
-      if (settings.language !== "auto" && i18n.language !== settings.language) {
-        await i18n.changeLanguage(settings.language);
+        console.error("initial setSize failed", err);
       }
     })();
-  }, [
-    isLoaded,
-    settings.window_width,
-    settings.window_height,
-    settings.always_on_top,
-    settings.language,
-  ]);
+  }, [isLoaded, windowWidth, windowHeight]);
 
-  // Persist resize (debounced)
+  // Reactive: always_on_top toggles in real time so the user sees an
+  // immediate effect from the settings UI.
+  useEffect(() => {
+    if (!isLoaded) return;
+    void (async () => {
+      try {
+        const win = getCurrentWindow();
+        await win.setAlwaysOnTop(alwaysOnTop);
+      } catch (err) {
+        console.error("setAlwaysOnTop failed", err);
+      }
+    })();
+  }, [isLoaded, alwaysOnTop]);
+
+  // Reactive: language changes flip the i18n locale. 'auto' leaves the
+  // current detected/explicit value alone (a full re-detection happens on
+  // the next reload).
+  useEffect(() => {
+    if (!isLoaded) return;
+    if (language !== "auto" && i18n.language !== language) {
+      void i18n.changeLanguage(language);
+    }
+  }, [isLoaded, language]);
+
+  // Debounced resize listener: persist any user-driven window resize.
   useEffect(() => {
     if (!isLoaded) return;
     let timer: number | null = null;
