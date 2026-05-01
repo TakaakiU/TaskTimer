@@ -30,3 +30,26 @@ export function formatTimeLocal(isoUtc: string): string {
     hour12: false,
   });
 }
+
+/**
+ * Format a local YYYY-MM-DD date string in the OS locale, including the
+ * weekday abbreviation. Used by the daily-summary headers so the row
+ * label reads naturally in whatever locale the user's OS is configured for.
+ *
+ * Example output:
+ *   - ja-JP: "4月30日(木)"
+ *   - en-US: "Apr 30 (Thu)"
+ */
+export function formatDayLabel(localDate: string): string {
+  const parts = localDate.split("-").map((s) => parseInt(s, 10));
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) {
+    return localDate;
+  }
+  const [y, m, d] = parts;
+  const date = new Date(y, m - 1, d);
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    weekday: "short",
+  }).format(date);
+}

@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { formatDuration } from "../../lib/formatters";
+import { formatDayLabel, formatDuration } from "../../lib/formatters";
 import type { AggregationMode, DailyTotals } from "../../types/summary";
 import EntryEditRow from "./EntryEditRow";
 
@@ -101,7 +101,9 @@ function DailyRow({
           ) : (
             <ChevronRight className="h-3 w-3 text-slate-400" />
           )}
-          <span className="font-medium text-slate-800">{day.date}</span>
+          <span className="font-medium text-slate-800">
+            {formatDayLabel(day.date)}
+          </span>
           <span className="text-[10px] text-slate-500">
             ({day.entries.length})
           </span>

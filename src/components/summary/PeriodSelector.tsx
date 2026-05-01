@@ -19,9 +19,9 @@ type Props = {
 };
 
 export default function PeriodSelector({ value, onChange }: Props) {
-  const { t, i18n } = useTranslation("summary");
+  const { t } = useTranslation("summary");
   const current = isCurrentPeriod(value);
-  const label = formatPeriodLabel(value, i18n.language);
+  const label = formatPeriodLabel(value);
   const range = rangeFor(value);
 
   const handleAnchorChange = (e: ChangeEvent<HTMLInputElement>) => {

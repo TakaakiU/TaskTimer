@@ -82,14 +82,14 @@ export function isCurrentPeriod(selection: PeriodSelection): boolean {
   return a.date_from === b.date_from && a.date_to === b.date_to;
 }
 
-export function formatPeriodLabel(
-  selection: PeriodSelection,
-  locale: string,
-): string {
+export function formatPeriodLabel(selection: PeriodSelection): string {
   const range = rangeFor(selection);
 
+  // Pass undefined as the locale so Intl uses the OS / runtime default.
+  // Date formatting is intentionally OS-driven; the i18n setting is
+  // reserved for translating UI strings only.
   if (selection.granularity === "day") {
-    return new Intl.DateTimeFormat(locale, {
+    return new Intl.DateTimeFormat(undefined, {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -97,7 +97,7 @@ export function formatPeriodLabel(
   }
 
   if (selection.granularity === "week") {
-    const fmt = new Intl.DateTimeFormat(locale, {
+    const fmt = new Intl.DateTimeFormat(undefined, {
       month: "short",
       day: "numeric",
     });
@@ -106,7 +106,7 @@ export function formatPeriodLabel(
     )}`;
   }
 
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(undefined, {
     year: "numeric",
     month: "long",
   }).format(parseLocalDate(range.date_from));
