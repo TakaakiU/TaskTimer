@@ -195,13 +195,17 @@ build: {
 7. **`npm run tauri build`** で `.msi` が生成される
 8. **`.msi` のサイズが 30 MB 以下**（要件 §8）
 
-8 だけ Claude のシェルから測れないので、ユーザーの実機で確認お願い：
+### 実測結果
 
-```powershell
-cd C:\TaskTimer
-npm run tauri build
-# 終わったら src-tauri\target\release\bundle\msi\ 配下の .msi のサイズ確認
-```
+ユーザー実機でビルドした結果：
+
+| 項目 | 値 |
+|---|---|
+| `TaskTimer_0.1.0_x64_en-US.msi` | **3.89 MB**（4,083,712 バイト） |
+| 要件 §8 NFR | ≤ 30 MB |
+| 達成度 | 約 13%（マージン十分） |
+
+Tauri が WebView を OS 任せにする設計のおかげで Electron 系の数十〜百 MB 級と比べて圧倒的に軽い。Recharts 等の大型 JS も含んだ状態で 4 MB 弱に収まっているのは bundle splitting の効果も大きい。
 
 ## コミット
 
