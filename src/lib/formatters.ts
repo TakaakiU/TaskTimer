@@ -20,3 +20,13 @@ export function formatDateLocal(isoUtc: string): string {
   const d = new Date(isoUtc);
   return d.toLocaleString();
 }
+
+export function formatTimeLocal(isoUtc: string): string {
+  const d = new Date(isoUtc);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+}

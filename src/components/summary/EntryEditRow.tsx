@@ -1,7 +1,7 @@
 import { Check, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { formatDuration } from "../../lib/formatters";
+import { formatDuration, formatTimeLocal } from "../../lib/formatters";
 import DurationInput from "../common/DurationInput";
 import type { TimeEntry } from "../../types/timeEntry";
 
@@ -27,7 +27,7 @@ export default function EntryEditRow({
   const [duration, setDuration] = useState(entry.duration_seconds ?? 0);
   const [note, setNote] = useState(entry.note);
 
-  const time = entry.started_at.slice(11, 16);
+  const time = formatTimeLocal(entry.started_at);
 
   if (isRunning) {
     return (
