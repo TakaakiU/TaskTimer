@@ -10,6 +10,8 @@
 | Phase 2 | カレンダー連携（Microsoft 365 / Google Calendar） | 未着手 |
 | Phase 3 | AI 自動計測（スクリーンキャプチャ + LLM 解析） | 未着手 |
 
+> **Phase 1 後の積み残し・将来検討項目**は [docs/backlog.md](../backlog.md) にまとめてあります。実利用で痛点が見えたら都度更新。
+
 Phase 1 は更に 7 マイルストーンに分割：
 
 | マイルストーン | 内容 | 記事 |

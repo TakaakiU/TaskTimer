@@ -128,6 +128,7 @@ Phase 1 内のマイルストーン詳細は [docs/devlog/](docs/devlog/) を参
 
 - 仕様書：[docs/requirements/](docs/requirements/)
 - 開発記録（マイルストーン記事）：[docs/devlog/](docs/devlog/)
+- Phase 1 後の積み残し／将来検討項目：[docs/backlog.md](docs/backlog.md)
 
 ## ライセンス
 
