@@ -161,12 +161,17 @@ pub fn get_summary(
         }
     }
 
-    // Build intervals for sweep
+    // Build intervals for sweep. Anchor each interval at its start and extend it
+    // by the *effective* duration (the stored/edited duration_seconds when
+    // present) rather than ended_at. Otherwise an edited or stop-time-adjusted
+    // duration would change raw_sum while wall-clock / equal-split kept using the
+    // original ended_at, leaving the per-entry values and the aggregate out of
+    // sync.
     let mut intervals: Vec<(String, i64, i64)> = Vec::with_capacity(entries.len());
     for entry in &entries {
         let start_ms = parse_iso(&entry.started_at)?.timestamp_millis();
-        let end_ms = effective_end_ms(entry, now_ms)?;
-        intervals.push((entry.task_id.clone(), start_ms, end_ms));
+        let dur_ms = effective_duration_seconds(entry, now_ms)? * 1000;
+        intervals.push((entry.task_id.clone(), start_ms, start_ms + dur_ms));
     }
 
     let overall = sweep(&intervals);
@@ -194,15 +199,12 @@ pub fn get_summary(
         totals.entry_count += 1;
     }
 
-    // For per-task wall_clock: M3.5 invariant says one task has at most one running
-    // entry at a time, so per-task entries are sequential and per-task wall_clock
-    // equals raw without adjustment. Approximate as raw_sum here; treat wall_clock
-    // as the sum of (ended - started) without adjustment when needed.
+    // Per-task wall_clock: M3.5 invariant says one task has at most one running
+    // entry at a time, so per-task entries never overlap themselves and the unique
+    // wall-clock per task equals the raw per-task sum (effective durations).
     for entry in &entries {
         if let Some(totals) = by_task_map.get_mut(&entry.task_id) {
-            let start_ms = parse_iso(&entry.started_at)?.timestamp_millis();
-            let end_ms = effective_end_ms(entry, now_ms)?;
-            totals.wall_clock_seconds += ((end_ms - start_ms) / 1000).max(0);
+            totals.wall_clock_seconds += effective_duration_seconds(entry, now_ms)?;
         }
     }
 
@@ -236,8 +238,11 @@ pub fn get_summary(
                 let start_ms = parse_iso(&entry.started_at)
                     .map(|d| d.timestamp_millis())
                     .unwrap_or(0);
-                let end_ms = effective_end_ms(entry, now_ms).unwrap_or(start_ms);
-                day_intervals.push((entry.task_id.clone(), start_ms, end_ms));
+                day_intervals.push((
+                    entry.task_id.clone(),
+                    start_ms,
+                    start_ms + dur * 1000,
+                ));
             }
             let day_sweep = sweep(&day_intervals);
             let equal_split_total: f64 =

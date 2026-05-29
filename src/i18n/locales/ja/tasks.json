@@ -1,5 +1,9 @@
 {
   "title": "タスク",
+  "tabs": {
+    "active": "タスク",
+    "completed": "完了"
+  },
   "status": {
     "active": "進行中",
     "completed": "完了",
@@ -16,7 +20,8 @@
     "drag_handle": "ドラッグして並び替え"
   },
   "list": {
-    "empty": "タスクがまだありません。「+ {{newLabel}}」から追加してください。"
+    "empty": "タスクがまだありません。「+ {{newLabel}}」から追加してください。",
+    "empty_completed": "完了したタスクはありません。"
   },
   "delete_dialog": {
     "title": "タスクを削除しますか？",

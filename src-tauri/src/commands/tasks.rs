@@ -147,6 +147,25 @@ pub fn complete_task(db: State<'_, AppDb>, id: String) -> Result<Task, String> {
 }
 
 #[tauri::command]
+pub fn reactivate_task(db: State<'_, AppDb>, id: String) -> Result<Task, String> {
+    let conn = db.0.lock().map_err(|e| e.to_string())?;
+    // Send the restored task to the bottom of the active list.
+    let max_sort: i64 = conn
+        .query_row(
+            "SELECT COALESCE(MAX(sort_order), -1) FROM tasks WHERE status = 'active'",
+            [],
+            |r| r.get(0),
+        )
+        .map_err(|e| e.to_string())?;
+    conn.execute(
+        "UPDATE tasks SET status = 'active', completed_at = NULL, sort_order = ?1 WHERE id = ?2",
+        params![max_sort + 1, id],
+    )
+    .map_err(|e| e.to_string())?;
+    fetch_task(&conn, &id)
+}
+
+#[tauri::command]
 pub fn delete_task(db: State<'_, AppDb>, id: String) -> Result<(), String> {
     let conn = db.0.lock().map_err(|e| e.to_string())?;
     conn.execute("DELETE FROM tasks WHERE id = ?1", [&id])

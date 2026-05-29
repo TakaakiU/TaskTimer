@@ -1,5 +1,9 @@
 {
   "title": "Tasks",
+  "tabs": {
+    "active": "Tasks",
+    "completed": "Completed"
+  },
   "status": {
     "active": "Active",
     "completed": "Completed",
@@ -16,7 +20,8 @@
     "drag_handle": "Drag to reorder"
   },
   "list": {
-    "empty": "No tasks yet. Click \"+ {{newLabel}}\" to add one."
+    "empty": "No tasks yet. Click \"+ {{newLabel}}\" to add one.",
+    "empty_completed": "No completed tasks yet."
   },
   "delete_dialog": {
     "title": "Delete this task?",

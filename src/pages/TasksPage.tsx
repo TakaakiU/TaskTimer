@@ -9,6 +9,7 @@ import {
   useCompleteTask,
   useCreateTask,
   useDeleteTask,
+  useReactivateTask,
   useReorderTasks,
   useTasks,
   useUpdateTask,
@@ -28,12 +29,16 @@ type PendingStop = {
   switchTo: { taskId: string; taskName: string } | null;
 };
 
+type TaskView = "active" | "completed";
+
 export default function TasksPage() {
   const { t } = useTranslation(["common", "tasks", "errors"]);
-  const { data: tasks = [], isLoading, error } = useTasks("active");
+  const [view, setView] = useState<TaskView>("active");
+  const { data: tasks = [], isLoading, error } = useTasks(view);
   const createMut = useCreateTask();
   const updateMut = useUpdateTask();
   const completeMut = useCompleteTask();
+  const reactivateMut = useReactivateTask();
   const deleteMut = useDeleteTask();
   const reorderMut = useReorderTasks();
 
@@ -180,19 +185,38 @@ export default function TasksPage() {
 
   return (
     <section className="flex flex-col gap-2">
-      <header className="flex items-center justify-between">
-        <h2 className="text-base font-semibold">{t("tasks:title")}</h2>
-        <button
-          type="button"
-          onClick={() => {
-            setEditingTask(null);
-            setShowForm(true);
-          }}
-          className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2 py-1 text-xs text-white hover:bg-slate-800"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          {t("common:button.new")}
-        </button>
+      <header className="flex items-center justify-between gap-2">
+        <div className="inline-flex rounded-md border border-slate-200 bg-slate-100 p-0.5 text-xs font-medium">
+          {(["active", "completed"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setView(v)}
+              aria-pressed={view === v}
+              className={[
+                "rounded px-2.5 py-1 transition-colors",
+                view === v
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "text-slate-500 hover:text-slate-700",
+              ].join(" ")}
+            >
+              {t(`tasks:tabs.${v}`)}
+            </button>
+          ))}
+        </div>
+        {view === "active" && (
+          <button
+            type="button"
+            onClick={() => {
+              setEditingTask(null);
+              setShowForm(true);
+            }}
+            className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2 py-1 text-xs text-white hover:bg-slate-800"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            {t("common:button.new")}
+          </button>
+        )}
       </header>
 
       {error && (
@@ -209,6 +233,13 @@ export default function TasksPage() {
 
       {isLoading ? (
         <p className="text-xs text-slate-500">{t("common:state.loading")}</p>
+      ) : view === "completed" ? (
+        <TaskList
+          tasks={tasks}
+          variant="completed"
+          onRestore={(task) => reactivateMut.mutate(task.id)}
+          onDelete={(task) => setPendingDelete(task)}
+        />
       ) : (
         <TaskList
           tasks={tasks}

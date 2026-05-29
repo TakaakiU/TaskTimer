@@ -34,6 +34,7 @@ pub fn run() {
             commands::tasks::create_task,
             commands::tasks::update_task,
             commands::tasks::complete_task,
+            commands::tasks::reactivate_task,
             commands::tasks::delete_task,
             commands::tasks::reorder_tasks,
             commands::timer::start_timer,

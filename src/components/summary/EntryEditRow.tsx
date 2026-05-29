@@ -68,8 +68,19 @@ export default function EntryEditRow({
     );
   }
 
+  const handleSave = () => {
+    onSave(entry.id, duration, note);
+    setEditing(false);
+  };
+
   return (
-    <div className="flex flex-col gap-2 bg-slate-50 px-2 py-2 text-[11px]">
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!pending) handleSave();
+      }}
+      className="flex flex-col gap-2 bg-slate-50 px-2 py-2 text-[11px]"
+    >
       <div className="flex items-center gap-2">
         <span className="font-mono tabular-nums text-slate-500">{time}</span>
         <span className="min-w-0 flex-1 truncate text-slate-800">
@@ -109,11 +120,7 @@ export default function EntryEditRow({
           <X className="h-3.5 w-3.5" />
         </button>
         <button
-          type="button"
-          onClick={() => {
-            onSave(entry.id, duration, note);
-            setEditing(false);
-          }}
+          type="submit"
           disabled={pending}
           aria-label={t("common:button.save")}
           className="rounded bg-slate-900 p-1 text-white hover:bg-slate-800 disabled:opacity-50"
@@ -121,6 +128,6 @@ export default function EntryEditRow({
           <Check className="h-3.5 w-3.5" />
         </button>
       </div>
-    </div>
+    </form>
   );
 }

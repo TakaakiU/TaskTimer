@@ -21,23 +21,27 @@ import TaskCard from "./TaskCard";
 
 type Props = {
   tasks: Task[];
-  runningEntries: TimeEntry[];
-  elapsedByEntry: Record<string, number>;
+  variant?: "active" | "completed";
+  runningEntries?: TimeEntry[];
+  elapsedByEntry?: Record<string, number>;
   timerPending?: boolean;
-  onEdit: (task: Task) => void;
-  onComplete: (task: Task) => void;
+  onEdit?: (task: Task) => void;
+  onComplete?: (task: Task) => void;
+  onRestore?: (task: Task) => void;
   onDelete: (task: Task) => void;
-  onReorder: (orderedIds: string[]) => void;
-  onTimerToggle: (task: Task) => void;
+  onReorder?: (orderedIds: string[]) => void;
+  onTimerToggle?: (task: Task) => void;
 };
 
 export default function TaskList({
   tasks,
-  runningEntries,
-  elapsedByEntry,
+  variant = "active",
+  runningEntries = [],
+  elapsedByEntry = {},
   timerPending,
   onEdit,
   onComplete,
+  onRestore,
   onDelete,
   onReorder,
   onTimerToggle,
@@ -61,14 +65,33 @@ export default function TaskList({
     if (oldIdx < 0 || newIdx < 0) return;
     const next = arrayMove(items, oldIdx, newIdx);
     setItems(next);
-    onReorder(next.map((t) => t.id));
+    onReorder?.(next.map((t) => t.id));
   };
 
   if (items.length === 0) {
     return (
       <p className="rounded-md border border-dashed border-slate-300 p-4 text-center text-xs text-slate-500">
-        {t("tasks:list.empty", { newLabel: t("common:button.new") })}
+        {variant === "completed"
+          ? t("tasks:list.empty_completed")
+          : t("tasks:list.empty", { newLabel: t("common:button.new") })}
       </p>
+    );
+  }
+
+  if (variant === "completed") {
+    return (
+      <ul className="flex flex-col gap-1.5">
+        {items.map((task) => (
+          <li key={task.id}>
+            <TaskCard
+              task={task}
+              variant="completed"
+              onRestore={() => onRestore?.(task)}
+              onDelete={() => onDelete(task)}
+            />
+          </li>
+        ))}
+      </ul>
     );
   }
 
@@ -99,9 +122,9 @@ export default function TaskList({
                 isTimerRunning={!!runningEntry}
                 elapsedSeconds={elapsed}
                 timerPending={timerPending}
-                onTimerToggle={() => onTimerToggle(task)}
-                onEdit={() => onEdit(task)}
-                onComplete={() => onComplete(task)}
+                onTimerToggle={() => onTimerToggle?.(task)}
+                onEdit={() => onEdit?.(task)}
+                onComplete={() => onComplete?.(task)}
                 onDelete={() => onDelete(task)}
               />
             );

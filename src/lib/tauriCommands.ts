@@ -17,6 +17,7 @@ export const taskCommands = {
       sortOrder: fields.sort_order,
     }),
   complete: (id: string) => invoke<Task>("complete_task", { id }),
+  reactivate: (id: string) => invoke<Task>("reactivate_task", { id }),
   remove: (id: string) => invoke<void>("delete_task", { id }),
   reorder: (orderedIds: string[]) =>
     invoke<void>("reorder_tasks", { orderedIds }),

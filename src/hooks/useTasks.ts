@@ -36,6 +36,14 @@ export function useCompleteTask() {
   });
 }
 
+export function useReactivateTask() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => taskCommands.reactivate(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: TASKS_KEY }),
+  });
+}
+
 export function useDeleteTask() {
   const qc = useQueryClient();
   return useMutation({

@@ -3,6 +3,7 @@ import {
   Clock,
   GripVertical,
   Pencil,
+  RotateCcw,
   Trash2,
 } from "lucide-react";
 import type { CSSProperties, HTMLAttributes } from "react";
@@ -17,20 +18,23 @@ type DragHandleProps = HTMLAttributes<HTMLButtonElement> & {
 
 type Props = {
   task: Task;
+  variant?: "active" | "completed";
   style?: CSSProperties;
   isDragging?: boolean;
   isTimerRunning?: boolean;
   elapsedSeconds?: number;
   timerPending?: boolean;
   dragHandleProps?: DragHandleProps;
-  onTimerToggle: () => void;
-  onEdit: () => void;
-  onComplete: () => void;
+  onTimerToggle?: () => void;
+  onEdit?: () => void;
+  onComplete?: () => void;
+  onRestore?: () => void;
   onDelete: () => void;
 };
 
 export default function TaskCard({
   task,
+  variant = "active",
   style,
   isDragging,
   isTimerRunning = false,
@@ -40,9 +44,11 @@ export default function TaskCard({
   onTimerToggle,
   onEdit,
   onComplete,
+  onRestore,
   onDelete,
 }: Props) {
   const { t } = useTranslation(["common", "tasks"]);
+  const isCompleted = variant === "completed";
 
   return (
     <div
@@ -56,14 +62,16 @@ export default function TaskCard({
             : "border-slate-200 hover:border-slate-300",
       ].join(" ")}
     >
-      <button
-        type="button"
-        aria-label={t("tasks:card.drag_handle")}
-        {...dragHandleProps}
-        className="cursor-grab touch-none rounded p-1 text-slate-400 hover:bg-slate-100 active:cursor-grabbing"
-      >
-        <GripVertical className="h-4 w-4" />
-      </button>
+      {!isCompleted && (
+        <button
+          type="button"
+          aria-label={t("tasks:card.drag_handle")}
+          {...dragHandleProps}
+          className="cursor-grab touch-none rounded p-1 text-slate-400 hover:bg-slate-100 active:cursor-grabbing"
+        >
+          <GripVertical className="h-4 w-4" />
+        </button>
+      )}
 
       <div className="min-w-0 flex-1 pt-0.5">
         <p className="truncate text-sm font-medium leading-tight text-slate-900">
@@ -82,22 +90,14 @@ export default function TaskCard({
         )}
       </div>
 
-      <div className="flex shrink-0 flex-col items-end justify-between gap-1">
-        <TimerButton
-          state={isTimerRunning ? "running" : "idle"}
-          onClick={onTimerToggle}
-          disabled={timerPending}
-        />
-        <div className="flex gap-0.5">
-          <IconButton label={t("common:button.edit")} onClick={onEdit}>
-            <Pencil className="h-3 w-3" />
-          </IconButton>
+      {isCompleted ? (
+        <div className="flex shrink-0 items-center gap-0.5">
           <IconButton
-            label={t("common:button.complete")}
-            onClick={onComplete}
+            label={t("common:button.restore")}
+            onClick={() => onRestore?.()}
             variant="success"
           >
-            <CheckCircle2 className="h-3 w-3" />
+            <RotateCcw className="h-3 w-3" />
           </IconButton>
           <IconButton
             label={t("common:button.delete")}
@@ -107,7 +107,37 @@ export default function TaskCard({
             <Trash2 className="h-3 w-3" />
           </IconButton>
         </div>
-      </div>
+      ) : (
+        <div className="flex shrink-0 flex-col items-end justify-between gap-1">
+          <TimerButton
+            state={isTimerRunning ? "running" : "idle"}
+            onClick={() => onTimerToggle?.()}
+            disabled={timerPending}
+          />
+          <div className="flex gap-0.5">
+            <IconButton
+              label={t("common:button.edit")}
+              onClick={() => onEdit?.()}
+            >
+              <Pencil className="h-3 w-3" />
+            </IconButton>
+            <IconButton
+              label={t("common:button.complete")}
+              onClick={() => onComplete?.()}
+              variant="success"
+            >
+              <CheckCircle2 className="h-3 w-3" />
+            </IconButton>
+            <IconButton
+              label={t("common:button.delete")}
+              onClick={onDelete}
+              variant="danger"
+            >
+              <Trash2 className="h-3 w-3" />
+            </IconButton>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

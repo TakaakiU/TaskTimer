@@ -15,7 +15,16 @@
     "ok": "OK",
     "new": "New",
     "edit": "Edit",
-    "complete": "Complete"
+    "complete": "Complete",
+    "restore": "Restore to tasks"
+  },
+  "duration": {
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "seconds": "Seconds",
+    "h": "h",
+    "m": "m",
+    "s": "s"
   },
   "state": {
     "loading": "Loading…",
