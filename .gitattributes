@@ -1,0 +1,31 @@
+# 改行コードの正規化
+# Windows ローカルと Linux (Codespaces) を往復しても diff が荒れないよう、
+# リポジトリ内は LF に統一し、チェックアウト時に OS へ合わせる。
+* text=auto eol=lf
+
+# Windows 固有のスクリプトは CRLF のまま扱う
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+
+# シェルスクリプトは常に LF（実行可能性のため）
+*.sh    text eol=lf
+
+# バイナリは変換しない
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.icns  binary
+*.svg   text
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+
+# ロックファイルは差分を抑えるためテキスト扱い（マージ時の手当ては手動）
+package-lock.json   text eol=lf
+src-tauri/Cargo.lock text eol=lf
+
+# git bundle の同期ファイルは履歴に含めない（.gitignore と二重で保険）
+*.bundle binary

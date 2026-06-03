@@ -132,4 +132,4 @@ Phase 1 内のマイルストーン詳細は [docs/devlog/](docs/devlog/) を参
 
 ## ライセンス
 
-未定（個人利用）。OSS として公開する場合は MIT を予定。
+[MIT License](LICENSE)。

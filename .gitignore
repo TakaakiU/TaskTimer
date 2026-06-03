@@ -19,6 +19,9 @@ dist-ssr
 .DS_Store
 Thumbs.db
 
+# Git bundle files used for offline sync (see docs/sync-workflow.md)
+*.bundle
+
 # Claude Code project-local settings
 .claude/
 *.suo
